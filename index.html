@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="apple-touch-icon.png">
+  <meta property="og:image" content="https://gialloscores.vercel.app/giallo-logo-cover.png">
   <meta name="description" content="Resultados y partidos de fútbol, agrupados por competición.">
   <meta property="og:title" content="Giallo Scores">
   <meta property="og:description" content="Resultados de fútbol y partidos en vivo.">
@@ -33,14 +35,14 @@
         </div>
         <div class="toolbar glass-subtle">
           <div class="date-control"><button id="prevDate" aria-label="Día anterior">‹</button><label for="matchDate">Fecha</label><input id="matchDate" type="date"><button id="nextDate" aria-label="Día siguiente">›</button><button class="today-btn" id="todayBtn">Hoy</button></div>
-          <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o copa" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar competición">⌕</button><div class="league-results" id="leagueResults"></div></div>
+          <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o club" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar ligas y clubes">⌕</button><div class="league-results" id="leagueResults"></div></div>
           <button class="clear-filter hidden" id="clearFilter">Quitar filtro ×</button>
         </div>
         <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo</span><button id="showAll">Ver todos</button></div>
         <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos…</span></div></div>
         <p class="data-note">Actualización automática cada minuto · Horarios de Argentina</p>
       </section>
-      <section class="games-view hidden" id="gamesView"><div class="section-heading"><div><h1>Minijuegos</h1><p>Diez desafíos futboleros para jugar un rato.</p></div></div><div id="gamesMenu" class="games-grid"></div><div id="gameStage" class="game-stage hidden" aria-live="polite"></div></section>
+      <section class="games-view hidden" id="gamesView"><div class="section-heading"><div><h1>Minijuegos</h1><p>Diez desafíos futboleros para jugar, mejorar y superar tu récord.</p></div></div><div id="gamesMenu" class="games-grid"></div><div id="gameStage" class="game-stage hidden" aria-live="polite"></div></section>
     </main>
     <footer class="footer"><div class="footer-brand"><b>GIALLO SCORES</b><small>Creado por Lorenzo Giamborino</small></div><a class="instagram-link hidden" id="instagramLink" href="#" target="_blank" rel="noopener noreferrer">Instagram ↗</a></footer>
     <div class="toast" id="toast" role="status"></div>
