@@ -27,13 +27,13 @@
     return [];
   }
   function get(obj,...keys) { for(const k of keys) if(obj?.[k]!==undefined&&obj[k]!==null) return obj[k]; return ""; }
-  function teams(m) { return {home:get(m,"home_team","home_name","home","team_home","local"),away:get(m,"away_team","away_name","away","team_away","visitor"),homeLogo:get(m,"home_logo","home_badge","home_image"),awayLogo:get(m,"away_logo","away_badge","away_image")}; }
+  function teams(m) { const hv=get(m,"home_team","home_name","home","team_home","local"), av=get(m,"away_team","away_name","away","team_away","visitor"); const home=typeof hv==="object"?get(hv,"name","team_name","short_name","title"):hv, away=typeof av==="object"?get(av,"name","team_name","short_name","title"):av; return {home,away,homeLogo:get(m,"home_logo","home_badge","home_image")||get(hv,"logo","badge","crest","image"),awayLogo:get(m,"away_logo","away_badge","away_image")||get(av,"logo","badge","crest","image")}; }
   function status(m) { return String(get(m,"status","state","match_status")||"Scheduled"); }
   function isLive(m) { return /live|1h|2h|ht|in.?play|playing/i.test(status(m)); }
-  function scores(m) { return [get(m,"home_score","score_home","home_goals"),get(m,"away_score","score_away","away_goals")]; }
+  function scores(m) { let home=get(m,"home_score","score_home","home_goals"), away=get(m,"away_score","score_away","away_goals"); const raw=get(m,"score","scores"); if((home===""||away==="")&&typeof raw==="string"){const match=raw.match(/(\d+)\s*[-–:]\s*(\d+)/); if(match){home=match[1];away=match[2];}} else if((home===""||away==="")&&raw&&typeof raw==="object"){home=home!==""?home:get(raw,"home","home_score");away=away!==""?away:get(raw,"away","away_score");} return [home,away]; }
   function scoreText(m) { const [h,a]=scores(m); return h!==""&&a!==""?`${esc(h)} <i>:</i> ${esc(a)}`:"— <i>:</i> —"; }
-  function competition(m) { return get(m,"league_name","competition","league","tournament")||"Fútbol"; }
-  function minute(m) { const v=get(m,"minute","elapsed","time"); return v!==""?String(v).replace(/'$/,'')+"′":""; }
+  function competition(m) { const c=get(m,"league_name","competition","league","tournament"); return (typeof c==="object"?get(c,"name","league_name","title"):c)||"Fútbol"; }
+  function minute(m) { const v=get(m,"minute","elapsed","time"); if(v==="") return ""; const text=String(v); return /\d/.test(text)?text.replace(/'$/,'')+"′":text; }
   function badge(m) { const s=status(m); if(isLive(m)) return `<span class="match-status live"><i></i>${esc(minute(m)||s.toUpperCase())}</span>`; if(/FT|AET|PENS|finished|ended/i.test(s)) return `<span class="match-status">${esc(s.toUpperCase())}</span>`; return `<span class="match-status upcoming">${esc(s)}</span>`; }
   function teamLogo(src,name) { const initials=String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(); const image=safeUrl(src); return image!=="#"?`<img class="team-logo" src="${esc(image)}" data-initials="${esc(initials)}" alt="" loading="lazy">`:`<span class="team-fallback">${esc(initials)}</span>`; }
   function watchBrokenLogos(root) { $$("img.team-logo",root).forEach(img=>img.addEventListener("error",()=>{const fallback=document.createElement("span");fallback.className="team-fallback";fallback.textContent=img.dataset.initials||"?";img.replaceWith(fallback);},{once:true})); }
