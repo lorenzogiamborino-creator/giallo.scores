@@ -1,28 +1,39 @@
-# Giallo Scores
+# Giallo Scores · Giallo Indumentaria
 
-Sitio de estadísticas de fútbol con interfaz Liquid Glass y minijuegos opcionales. Los resultados y eventos de la interfaz proceden de SportAPI; no se generan marcadores de demostración.
+Aplicación web de resultados reales de fútbol con interfaz Liquid Glass en modo oscuro, tabla y goleadores, detalle de partidos y el minijuego «Reto copero» (tanda de cinco penales). Creada por Lorenzo Giamborino.
 
-## Despliegue en Vercel
+Los marcadores y eventos se consultan a SportAPI; no se inventan resultados de demostración.
 
-1. Importa este repositorio en Vercel. Root Directory: `./`.
-2. En **Settings → Environment Variables**, agrega `SPORTAPI_KEY` con una clave vigente de SportAPI. Marca Production, Preview y Development según corresponda.
-3. Haz un nuevo deploy después de guardar la variable.
-4. Comprueba `/api/football?tool=get_live_matches&args=%7B%7D` en el dominio Vercel. Nunca publiques la clave en URL, HTML, JavaScript o commits.
+## Publicar en Vercel
 
-La clave que se compartió anteriormente en el chat debe revocarse y reemplazarse. El endpoint de Vercel la conserva en el servidor y no devuelve la clave al navegador.
+1. Subí el contenido de esta carpeta a un repositorio privado de GitHub y conectalo desde Vercel. Si importás el ZIP, descomprimilo y subí el contenido de `giallo-scores` como raíz del repositorio.
+2. En Vercel, elegí **Root Directory: `./`**. No requiere comando de build; serví `index.html` como sitio estático y la función `api/football.js` como función serverless.
+3. En **Settings → Environment Variables**, creá `SPORTAPI_KEY` con una clave nueva de SportAPI y marcá Production, Preview y Development según lo necesites.
+4. Guardá y hacé un deploy nuevo. Probá la app en el dominio asignado. El backend consulta SportAPI por MCP; para comprobarlo se puede hacer una solicitud POST a `/api/football` con `{"tool":"get_live_matches","args":{}}`.
 
-## Datos consultados
+**No pongas la clave en `app-config.js`, en el navegador, en la URL ni en Git.** El servidor solo lee `process.env.SPORTAPI_KEY` y no devuelve la clave.
 
-La interfaz consulta `get_live_matches` y `get_matches` para la fecha seleccionada. Desde una tarjeta se puede solicitar `get_match`; las acciones de estadísticas permiten consultar `get_standings`, `get_top_players` y `find_leagues`. El endpoint serverless permite además las herramientas de equipos, jugadores y enfrentamientos listadas en `api/football.js`.
+### Clave de SportAPI
 
-El servidor MCP oficial documenta actualizaciones de marcador en intervalos aproximados de un minuto durante los partidos. La cobertura de alineaciones, estadísticas por jugador/equipo y competiciones depende de SportAPI y del plan. No se muestran datos de posesión, xG, cuotas ni campos que el proveedor no suministre.
+Cualquier clave compartida en un chat debe considerarse expuesta: revocala en [SportAPI](https://sportapi.ai/dashboard) y generá otra antes de desplegar. Cargá la nueva directamente en las variables de entorno de Vercel; no la vuelvas a pegar en el chat.
 
-## Seguridad
+## Enlace de Instagram
 
-- La credencial se lee únicamente de `process.env.SPORTAPI_KEY` en la función Vercel.
-- Solo se permiten nombres de herramientas MCP incluidos en una lista explícita; no acepta URLs arbitrarias.
-- Se validan método HTTP, estructura/tamaño de argumentos, tiempo de espera del proveedor y una limitación básica por IP en cada instancia de función.
-- Configura límites/Firewall en Vercel: la limitación en memoria es una protección básica y no sustituye un rate limiter compartido para despliegues con varias instancias.
-- Evita poner datos sensibles en query strings; los parámetros admitidos aquí son públicos de consulta y se validan en el servidor.
+Editá `app-config.js` y completá `instagramUrl` con la URL pública exacta de tu perfil, por ejemplo `https://www.instagram.com/tu_usuario/`. No inventamos el usuario; si queda vacío, el botón explica que falta configurarlo.
 
-SportAPI MCP: `https://sportapi.ai/mcp` · REST/OpenAPI: `https://sportapi.ai/docs` · Documentación MCP: `https://sportapi.ai/mcp-server`.
+## Funciones
+
+- Marcadores en vivo y partidos de la fecha seleccionada; actualización automática cada minuto.
+- Filtro de competición y búsqueda de tablas por liga.
+- Tabla de posiciones y goleadores cuando SportAPI tiene esa cobertura.
+- Ficha de partido y eventos; disponibilidad según la competición.
+- Minijuego recreativo de cinco penales, sin apuestas ni dinero.
+- Diseño responsive para móvil y escritorio.
+
+## Seguridad y límites
+
+- El endpoint acepta solo POST y una lista explícita de herramientas de lectura de SportAPI.
+- Valida argumentos y tamaño de solicitud, usa timeout, verifica el origen y aplica límite básico por IP en memoria por instancia.
+- El rate limiter por instancia no sustituye un rate limiter compartido en despliegues con varias instancias. Configurá también Firewall o límites de uso en Vercel.
+- No se consultan ni muestran campos que el proveedor no haya entregado. La cobertura y las cuotas dependen de SportAPI.
+- No hay resultados de demostración ni credenciales de muestra.
