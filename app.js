@@ -4,7 +4,7 @@
   const API = "/api/football";
   let dataPauseUntil=0;
   const state = { date: localDate(), liveOnly: false, league: null, clubMatches: null, clubName: "", matches: [], live: [], view: "scores", toastTimer: null, stadiumCache: new Map() };
-  function localDate(d=new Date()) { const x=new Date(d.getTime()-d.getTimezoneOffset()*60000); return x.toISOString().slice(0,10); }
+  function localDate(d=new Date()) { const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Argentina/Buenos_Aires",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d); const value=type=>parts.find(x=>x.type===type).value; return `${value("year")}-${value("month")}-${value("day")}`; }
   function esc(v="") { return String(v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(v) { try { const u=new URL(v); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } }
   function toast(message) { const t=$("#toast"); t.textContent=message; t.classList.add("show"); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>t.classList.remove("show"),3600); }
