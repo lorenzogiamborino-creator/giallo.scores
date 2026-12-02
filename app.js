@@ -2,19 +2,21 @@
   const $ = (q, root=document) => root.querySelector(q);
   const $$ = (q, root=document) => [...root.querySelectorAll(q)];
   const API = "/api/football";
+  let dataPauseUntil=0;
   const state = { date: localDate(), liveOnly: false, league: null, clubMatches: null, clubName: "", matches: [], live: [], view: "scores", toastTimer: null, stadiumCache: new Map() };
   function localDate(d=new Date()) { const x=new Date(d.getTime()-d.getTimezoneOffset()*60000); return x.toISOString().slice(0,10); }
   function esc(v="") { return String(v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(v) { try { const u=new URL(v); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } }
   function toast(message) { const t=$("#toast"); t.textContent=message; t.classList.add("show"); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>t.classList.remove("show"),3600); }
   async function call(tool,args={}) {
+    if(Date.now()<dataPauseUntil)throw new Error("El servicio de datos alcanzó su límite diario. Probá nuevamente más tarde.");
     const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tool,args})});
     const payload=await response.json().catch(()=>({error:"Respuesta inválida del servidor."}));
     if(!response.ok || !payload.ok) throw new Error(payload.error||`Error ${response.status}`);
     return unpack(payload.data);
   }
   function unpack(result) {
-    if(result?.isError) throw new Error((result.content||[]).map(x=>x.text||"").join(" ")||"No se pudo obtener el detalle.");
+    if(result?.isError){const raw=(result.content||[]).map(x=>x.text||"").join(" ");if(/quota|daily.*limit|rate.?limit|request limit/i.test(raw)){const reset=raw.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/);dataPauseUntil=reset?Date.parse(reset[0]):Date.now()+5*60_000;if(!Number.isFinite(dataPauseUntil)||dataPauseUntil<Date.now())dataPauseUntil=Date.now()+5*60_000;const time=new Intl.DateTimeFormat("es-AR",{timeZone:"America/Argentina/Buenos_Aires",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(dataPauseUntil);throw new Error(`Se agotó el límite diario de datos. Volvé a intentar desde las ${time} (hora argentina).`);}throw new Error("No se pudieron obtener los datos en este momento.");}
     const text=(result?.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("\n");
     if(text) { try { return JSON.parse(text); } catch { return {message:text}; } }
     return result;
