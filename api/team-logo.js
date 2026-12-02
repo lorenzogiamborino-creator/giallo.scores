@@ -18,6 +18,7 @@ module.exports = async (req, res) => {
   if (!Number.isSafeInteger(id) || id <= 0) { res.status(400).end(); return; }
   const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
   const now = Date.now();
+  for (const [address, record] of rate) if (now - record.start >= MINUTE) rate.delete(address);
   const r = rate.get(ip) || { start: now, count: 0 };
   if (now - r.start >= MINUTE) { r.start = now; r.count = 0; }
   r.count++;
@@ -38,6 +39,7 @@ module.exports = async (req, res) => {
     res.setHeader("Content-Length", String(bytes.length));
     res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
     res.setHeader("X-Content-Type-Options", "nosniff");
+    if (type === "image/svg+xml") res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
     res.status(200).end(bytes);
   } catch {
     res.status(502).end();

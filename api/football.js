@@ -1,10 +1,15 @@
 const MCP_URL = "https://sportapi.ai/mcp";
-const ALLOWED = new Set([
-  "get_live_matches", "get_matches", "get_match", "get_standings",
-  "get_top_players", "find_leagues", "find_teams", "find_players",
-  "get_head_to_head", "get_league", "get_team", "get_player",
-  "get_player_match_stats"
-]);
+const PARAMS = {
+  get_live_matches: ['league_id'],
+  get_matches: ['date','league_id','status'],
+  get_match: ['match_id','include'],
+  get_standings: ['league_id'],
+  get_top_players: ['league_id','category','limit'],
+  find_leagues: ['query'],
+  find_teams: ['query','limit'],
+  get_team: ['team_id','slug','include']
+};
+const ALLOWED = new Set(Object.keys(PARAMS));
 const memoryRate = new Map();
 // Shared within a warm server instance; avoids repeated identical requests.
 const responseCache = new Map();
@@ -19,7 +24,8 @@ function send(res, status, body) {
 }
 function validArgs(tool, args) {
   if (!args || typeof args !== "object" || Array.isArray(args)) return false;
-  const int = (v) => Number.isInteger(v) && v > 0;
+  if (!Object.keys(args).every(k => PARAMS[tool]?.includes(k))) return false;
+  const int = (v) => Number.isSafeInteger(v) && v > 0;
   const str = (v, max=100) => typeof v === "string" && v.length <= max;
   switch (tool) {
     case "get_live_matches": return args.league_id === undefined || int(args.league_id);
@@ -84,18 +90,19 @@ module.exports = async (req, res) => {
   if (now - record.start > ONE_MINUTE) { record.start = now; record.count = 0; }
   record.count++;
   memoryRate.set(ip, record);
-  if (record.count > 30) return send(res, 429, { error: "Demasiadas consultas en poco tiempo. Esperá un minuto." });
+  if (record.count > 30) { res.setHeader("Retry-After", "60"); return send(res, 429, { error: "Demasiadas consultas en poco tiempo. Esperá un minuto." }); }
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { return send(res, 400, { error: "JSON inválido." }); } }
   if (!body || typeof body !== "object" || Array.isArray(body)) return send(res, 400, { error: "Se esperaba un objeto JSON." });
   const size = Buffer.byteLength(JSON.stringify(body));
   if (size > 4096) return send(res, 413, { error: "Los argumentos superan el tamaño permitido." });
+  if (!Object.keys(body).every(k => ["tool", "args"].includes(k))) return send(res, 400, { error: "Solicitud inválida." });
   const { tool, args = {} } = body;
   if (typeof tool !== "string" || !ALLOWED.has(tool)) return send(res, 400, { error: "Herramienta no permitida." });
   if (!validArgs(tool, args)) return send(res, 400, { error: "Argumentos inválidos para esta consulta." });
   const apiKey = process.env.SPORTAPI_KEY;
-  if (!apiKey) return send(res, 503, { error: "Falta configurar SPORTAPI_KEY en las variables de entorno de Vercel." });
+  if (!apiKey) return send(res, 503, { error: "El servicio de datos no está disponible." });
   try {
     const key = `${tool}:${JSON.stringify(args)}`;
     const cached = responseCache.get(key);
