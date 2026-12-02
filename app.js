@@ -45,9 +45,9 @@
     if(geo==="ar"||geo.startsWith("ar-")||geo.includes("argentina")||/argentina|liga profesional|primera nacional|copa argentina/.test(name)) rank=-120;
     else if(/uefa champions league|^champions league$|world cup|copa mundial|copa am[eé]rica/.test(name)) rank=-100;
     else if(/libertadores/.test(name)) rank=-95;
-    else if(/premier league/.test(name)) rank=-90;
-    else if(/la liga|spanish la liga/.test(name)) rank=-85;
-    else if(/serie a/.test(name)) rank=-80;
+    else if(/^premier league$|english premier league/.test(name)||geo.startsWith("gb-" )&&/premier league/.test(name)) rank=-90;
+    else if(/^la liga$|spanish la liga|spain.*la liga/.test(name)) rank=-85;
+    else if(/^serie a$|italian serie a/.test(name)||(/serie a/.test(name)&&/ital|ita/.test(geo))) rank=-80;
     else if(/bundesliga/.test(name)) rank=-75;
     else if(/ligue 1/.test(name)) rank=-70;
     else if(/sudamericana/.test(name)) rank=-65;
