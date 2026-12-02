@@ -24,3 +24,28 @@
 .memory-card.matched{background:rgba(31,113,78,.32);border-color:rgba(101,216,156,.45)}
 @media(max-width:520px){.game-stage-head span{font-size:8px}.pitch-cell{height:62px}.group-table{padding:8px}}
 .club-match-date{display:block;font-size:10px;color:#91a9c3;margin-top:3px}
+
+/* Lectura y controles para pantallas táctiles pequeñas */
+@media (max-width:680px){
+ html,body{max-width:100%;overflow-x:clip}
+ .topbar{gap:8px}.main-nav{gap:12px;min-width:0}.nav-item{min-height:44px;font-size:13px}
+ .league-search input,.date-control input,.answer-row input{font-size:16px}
+ .league-search>button,.date-control button,.head-controls button,.clear-filter,.competition-title,.modal-close,.game-back,.choice-row button,.answer-row button{min-height:44px}
+ .league-results{max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain}
+ .competition-title{line-height:1.3}.competition-count{white-space:nowrap}
+ .match-card{min-height:72px}.team span:last-child{white-space:normal;overflow-wrap:anywhere;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .match-score{font-variant-numeric:tabular-nums}.details-btn{min-height:44px;padding:0}
+ .modal-card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .footer{gap:16px;flex-wrap:wrap;padding-bottom:max(32px,env(safe-area-inset-bottom))}
+ .game-stage-head{gap:10px}.game-stage-head span{text-align:right;line-height:1.4}
+}
+@media(max-width:360px){
+ .app-shell{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .brand{font-size:14px}.brand span{font-size:10px}.main-nav{gap:8px}.nav-item{font-size:12px}
+ .date-control{gap:3px}.date-control button:not(.today-btn){padding:6px}.date-control label{font-size:11px}.date-control input{width:125px}.today-btn{padding:8px}
+ .match-card{grid-template-columns:40px minmax(0,1fr) 38px minmax(0,1fr) 18px;gap:3px;padding:10px 7px}
+ .team{gap:3px}.team-logo,.team-fallback{width:19px;height:19px;flex-basis:19px}.match-score{font-size:12px}
+ .memory-grid{grid-template-columns:repeat(3,minmax(0,68px));gap:7px;margin:18px 0}.tic-grid{grid-template-columns:repeat(3,minmax(0,72px))}
+ .game-stage{padding:14px}.answer-row input{min-width:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
