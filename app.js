@@ -2,12 +2,26 @@
   const $ = (q, root=document) => root.querySelector(q);
   const $$ = (q, root=document) => [...root.querySelectorAll(q)];
   const API = "/api/football";
-  let dataPauseUntil=0;
+  let dataPauseUntil=0, scoresRequest=0, searchRequest=0;
   const state = { date: localDate(), liveOnly: false, league: null, clubMatches: null, clubName: "", matches: [], live: [], view: "scores", toastTimer: null, stadiumCache: new Map() };
   function localDate(d=new Date()) { const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Argentina/Buenos_Aires",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d); const value=type=>parts.find(x=>x.type===type).value; return `${value("year")}-${value("month")}-${value("day")}`; }
   function esc(v="") { return String(v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(v) { try { const u=new URL(v); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } }
   function toast(message) { const t=$("#toast"); t.textContent=message; t.classList.add("show"); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>t.classList.remove("show"),3600); }
+
+  const FAVORITES_KEY="gialloFavoriteTeamsV1";
+  function readFavorites(){try{const list=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]");return Array.isArray(list)?list.filter(x=>x && Number.isSafeInteger(Number(x.id)) && Number(x.id)>0 && typeof x.name==="string" && x.name.length<=100).slice(0,50):[];}catch{return [];}}
+  let favorites=readFavorites();
+  function isFavorite(id){return favorites.some(x=>String(x.id)===String(id));}
+  function saveFavorite(id,name){
+    id=Number(id);name=String(name||"").trim().slice(0,100);
+    if(!Number.isSafeInteger(id)||id<=0||!name)return;
+    const removing=isFavorite(id), next=removing?favorites.filter(x=>Number(x.id)!==id):[...favorites,{id,name}];
+    if(next.length>50){toast("Podés guardar hasta 50 equipos favoritos.");return;}
+    try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(next));favorites=next;renderFavorites();document.querySelectorAll(".favorite-toggle").forEach(b=>{const active=isFavorite(b.dataset.teamId);b.textContent=active?"★":"☆";b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",`${active?"Quitar":"Guardar"} ${b.dataset.teamName} ${active?"de":"en"} favoritos`);});toast(removing?`${name} se quitó de favoritos.`:`${name} se guardó en este dispositivo.`);}catch{toast("No se pudo guardar. Revisá si el navegador permite almacenamiento local.");}
+  }
+  function renderFavorites(){const el=$("#favoritesList");if(!el)return;if(!favorites.length){el.innerHTML='<p class="favorites-empty">Buscá un club y tocá la estrella para agregarlo.</p>';return;}el.innerHTML=favorites.map(t=>`<div class="favorite-chip"><button class="favorite-open" data-id="${esc(t.id)}" data-name="${esc(t.name)}" aria-label="Ver partidos de ${esc(t.name)}">${esc(t.name)}</button><button class="favorite-remove" data-id="${esc(t.id)}" data-name="${esc(t.name)}" aria-label="Quitar ${esc(t.name)} de favoritos">×</button></div>`).join("");$$('.favorite-open',el).forEach(b=>b.addEventListener('click',()=>selectTeam(b.dataset.id,b.dataset.name)));$$('.favorite-remove',el).forEach(b=>b.addEventListener('click',()=>saveFavorite(b.dataset.id,b.dataset.name)));}
+  async function selectTeam(id,name){searchRequest++;if(!Number.isSafeInteger(Number(id))||Number(id)<=0)return;const token=++scoresRequest;state.league=null;state.clubMatches=null;state.clubName=name;state.liveOnly=false;$("#leagueQuery").value=name;$("#clearFilter").classList.remove("hidden");$("#leagueResults").innerHTML="";setView("scores");$("#matchesArea").innerHTML=`<div class="loading-card glass"><span class="spinner"></span><span>Cargando partidos de ${esc(name)}…</span></div>`;try{const data=await call("get_team",{team_id:Number(id)});if(token!==scoresRequest)return;const matches=arr(data?.matches||data?.team?.matches||data);state.clubMatches=matches;state.matches=matches;$("#liveOnly").classList.remove("active");$("#liveBanner").classList.add("hidden");renderGroups(matches,$("#matchesArea"));bindGroupButtons($("#matchesArea"));window.GIALLO_MATCHES=matches;}catch(e){if(token!==scoresRequest)return;$("#matchesArea").innerHTML=`<div class="error-state glass"><b>No pude cargar los partidos de ${esc(name)}</b><span>${esc(e.message)}</span></div>`;}}
   async function call(tool,args={}) {
     if(Date.now()<dataPauseUntil)throw new Error("El servicio de datos alcanzó su límite diario. Probá nuevamente más tarde.");
     const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tool,args})});
@@ -71,12 +85,13 @@
     $$(".match-card",container).forEach(card=>{card.addEventListener("click",e=>{if(e.target.closest("button,a"))return;showDetails(card.dataset.matchId);});card.addEventListener("keydown",e=>{if(e.target===card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showDetails(card.dataset.matchId);}});});
   }
   async function loadScores(quiet=false) {
-    const area=$("#matchesArea"); if(!quiet||!state.matches.length) area.innerHTML=`<div class="loading-card glass"><span class="spinner"></span><span>Actualizando partidos…</span></div>`;
+    const token=++scoresRequest; const area=$("#matchesArea"); if(!quiet||!state.matches.length) area.innerHTML=`<div class="loading-card glass"><span class="spinner"></span><span>Actualizando partidos…</span></div>`;
     $("#matchDate").value=state.date;
     if(state.clubMatches){state.matches=state.clubMatches;const shown=state.liveOnly?state.matches.filter(isLive):state.matches;$("#liveCount").textContent=state.matches.filter(isLive).length;$("#liveBanner").classList.toggle("hidden",!state.matches.some(isLive));renderGroups(shown,area);bindGroupButtons(area);window.GIALLO_MATCHES=state.matches;return;}
     const args={date:state.date}; if(state.league?.id) args.league_id=Number(state.league.id);
     try {
       const [dayResult,liveResult]=await Promise.allSettled([call("get_matches",args),call("get_live_matches",state.league?.id?{league_id:Number(state.league.id)}:{})]);
+      if(token!==scoresRequest)return;
       if(dayResult.status==="rejected" && liveResult.status==="rejected") throw dayResult.reason;
       let day=dayResult.status==="fulfilled"?arr(dayResult.value):[];
       let live=liveResult.status==="fulfilled"?arr(liveResult.value):[];
@@ -94,6 +109,7 @@
       if(dayResult.status==="rejected") toast("No se pudo cargar el calendario de esta fecha.");
       if(liveResult.status==="rejected") console.warn("No se pudo consultar partidos en vivo.");
     } catch(e) {
+      if(token!==scoresRequest)return;
       if(quiet&&state.matches.length){toast("No se pudo actualizar ahora; mantengo los marcadores que ya estaban cargados.");return;}
       area.innerHTML=`<div class="error-state glass"><div>⚠</div><b>No se pudieron cargar los partidos</b><span>${esc(e.message)}</span><button class="primary-btn" id="retryLoad">Reintentar</button></div>`;
       $("#retryLoad")?.addEventListener("click",loadScores);
@@ -116,21 +132,21 @@
   function renderStats(stats,fixture){if(typeof stats==="string"||!stats||typeof stats!=="object")return `<p class="muted">Las estadísticas no están disponibles para este partido.</p>`;const data=stats.data||stats,home=data.home||{},away=data.away||{};const labels={shots:"Remates",shots_on_target:"Al arco",shots_off_target:"Desviados",fouls:"Faltas",total_passes:"Pases",pass_accuracy:"Precisión de pase",tackles:"Entradas",tackle_success:"Entradas ganadas",saves:"Atajadas",yellow_cards:"Amarillas",red_cards:"Rojas",corners:"Córners",offsides:"Offside"};const rows=Object.keys(labels).filter(k=>home[k]!==undefined||away[k]!==undefined);if(!rows.length)return `<p class="muted">Las estadísticas no están disponibles para este partido.</p>`;const names=teams(fixture);return `<div class="stats-table"><div class="stats-row stats-head"><b>${esc(names.home||"Local")}</b><span>ESTADÍSTICA</span><b>${esc(names.away||"Visitante")}</b></div>${rows.map(k=>`<div class="stats-row"><b>${esc(home[k]??"—")}${k.includes("accuracy")||k.includes("success")?"%":""}</b><span>${labels[k]}</span><b>${esc(away[k]??"—")}${k.includes("accuracy")||k.includes("success")?"%":""}</b></div>`).join("")}</div>`;}
   async function loadStadiumImage(stadium,city,node){const key=stadium+"|"+city;if(state.stadiumCache.has(key)){const u=state.stadiumCache.get(key);if(u)node.style.setProperty("--stadium-image",`url("${u}")`);return;}try{const query=`"${stadium}" stadium ${city||""}`;const url="https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrnamespace:"6",gsrlimit:"1",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"1000",format:"json",origin:"*"});const response=await fetch(url);if(!response.ok)throw Error();const json=await response.json();const page=Object.values(json.query?.pages||{})[0];const info=page?.imageinfo?.[0]||{},img=info.thumburl||info.url||"";const safe=safeUrl(img);state.stadiumCache.set(key,safe==="#"?"":safe);if(safe!=="#"&&node.isConnected){node.style.setProperty("--stadium-image",`url("${safe}")`);const credit=document.createElement("small");credit.className="photo-credit";const raw=info.extmetadata?.Artist?.value||info.extmetadata?.LicenseShortName?.value||"Wikimedia Commons";credit.textContent=raw.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,110);const link=document.createElement("a");link.href=safeUrl("https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title||""));link.target="_blank";link.rel="noopener noreferrer";link.textContent="Foto / licencia";credit.append(" · ",link);node.append(credit);}}catch{state.stadiumCache.set(key,"");}}
   async function searchLeagues(query,target) {
-    const box=$(target); if(!query||query.trim().length<2){box.innerHTML=`<div class="search-state">Escribí al menos 2 caracteres para buscar ligas o clubes.</div>`;return;}
+    const token=++searchRequest; const box=$(target); if(!query||query.trim().length<2){box.innerHTML=`<div class="search-state">Escribí al menos 2 caracteres para buscar ligas o clubes.</div>`;return;}
     box.innerHTML=`<div class="search-state"><span class="spinner"></span> Buscando ligas y clubes…</div>`;
     try {
       const [leagueResult,teamResult]=await Promise.allSettled([call("find_leagues",{query:query.trim()}),call("find_teams",{query:query.trim(),limit:15})]);
+      if(token!==searchRequest)return;
       const leagues=leagueResult.status==="fulfilled"?arr(leagueResult.value):[], teamsFound=teamResult.status==="fulfilled"?arr(teamResult.value):[];
       if(!leagues.length&&!teamsFound.length){const error=leagueResult.status==="rejected"&&teamResult.status==="rejected"?leagueResult.reason.message:"No encontré ligas ni clubes. Probá con otro nombre.";box.innerHTML=`<div class="search-state">${esc(error)}</div>`;return;}
-      box.innerHTML=`${leagues.length?`<div class="search-label">LIGAS Y COPAS</div>${leagues.slice(0,10).map(l=>{const id=get(l,"league_id","id"),name=get(l,"name","league_name","title"),country=get(l,"country","zone","league_geo");return `<button class="league-option" data-kind="league" data-league-id="${esc(id)}" data-league-name="${esc(name)}"><span class="competition-emblem">✦</span><span><b>${esc(name)}</b><small>${esc(country)}${l.format?` · ${esc(l.format)}`:""}</small></span><i>›</i></button>`;}).join("")}`:""}${teamsFound.length?`<div class="search-label">CLUBES</div>${teamsFound.slice(0,10).map(t=>`<button class="league-option team-option" data-kind="team" data-team-id="${esc(get(t,"team_id","id"))}" data-team-name="${esc(get(t,"name","team_name"))}"><span class="competition-emblem">⚽</span><span><b>${esc(get(t,"name","team_name"))}</b><small>${esc(get(t,"country","geo"))}${get(t,"league_name")?` · ${esc(get(t,"league_name"))}`:""}</small></span><i>›</i></button>`).join("")}`:""}`;
+      box.innerHTML=`${leagues.length?`<div class="search-label">LIGAS Y COPAS</div>${leagues.slice(0,10).map(l=>{const id=get(l,"league_id","id"),name=get(l,"name","league_name","title"),country=get(l,"country","zone","league_geo");return `<button class="league-option" data-kind="league" data-league-id="${esc(id)}" data-league-name="${esc(name)}"><span class="competition-emblem">✦</span><span><b>${esc(name)}</b><small>${esc(country)}${l.format?` · ${esc(l.format)}`:""}</small></span><i>›</i></button>`;}).join("")}`:""}${teamsFound.length?`<div class="search-label">CLUBES</div>${teamsFound.slice(0,10).map(t=>`<div class="team-result"><button class="league-option team-option" data-kind="team" data-team-id="${esc(get(t,"team_id","id"))}" data-team-name="${esc(get(t,"name","team_name"))}"><span class="competition-emblem">⚽</span><span><b>${esc(get(t,"name","team_name"))}</b><small>${esc(get(t,"country","geo"))}${get(t,"league_name")?` · ${esc(get(t,"league_name"))}`:""}</small></span><i>›</i></button><button class="favorite-toggle" data-team-id="${esc(get(t,"team_id","id"))}" data-team-name="${esc(get(t,"name","team_name"))}" aria-pressed="${isFavorite(get(t,"team_id","id"))}" aria-label="${isFavorite(get(t,"team_id","id"))?'Quitar':'Guardar'} ${esc(get(t,"name","team_name"))} ${isFavorite(get(t,"team_id","id"))?'de':'en'} favoritos">${isFavorite(get(t,"team_id","id"))?'★':'☆'}</button></div>`).join("")}`:""}`;
       $$(".league-option",box).forEach(b=>b.addEventListener("click",async()=>{
         if(b.dataset.kind==="league"){
           state.league={id:b.dataset.leagueId,name:b.dataset.leagueName};state.clubMatches=null;state.clubName="";if(target==="#leagueResults"){$("#leagueQuery").value=state.league.name;$("#clearFilter").classList.remove("hidden");$("#leagueResults").innerHTML="";setView("scores");loadScores();}else{box.innerHTML="";loadLeagueTools(state.league);}return;
         }
-        const id=b.dataset.teamId,name=b.dataset.teamName;if(!id)return;
-        box.innerHTML=`<div class="search-state"><span class="spinner"></span> Cargando partidos de ${esc(name)}…</div>`;
-        try{const data=await call("get_team",{team_id:Number(id)});const matches=arr(data?.matches||data?.team?.matches||data);state.league=null;state.clubMatches=matches;state.clubName=name;state.matches=matches;state.liveOnly=false;$("#leagueQuery").value=name;$("#clearFilter").classList.remove("hidden");$("#leagueResults").innerHTML="";setView("scores");if(!matches.length){$("#matchesArea").innerHTML=`<div class="empty-state glass"><b>No hay partidos disponibles para ${esc(name)}.</b></div>`;return;}$("#liveOnly").classList.remove("active");$("#liveBanner").classList.add("hidden");renderGroups(matches,$("#matchesArea"));bindGroupButtons($("#matchesArea"));window.GIALLO_MATCHES=matches;}catch(e){box.innerHTML=`<div class="search-state error-text">No pude cargar los partidos de ${esc(name)}: ${esc(e.message)}</div>`;}
+        selectTeam(b.dataset.teamId,b.dataset.teamName);
       }));
+      $$(".favorite-toggle",box).forEach(b=>b.addEventListener("click",()=>saveFavorite(b.dataset.teamId,b.dataset.teamName)));
       if(leagueResult.status==="rejected"||teamResult.status==="rejected")console.warn("Parte de la búsqueda falló",leagueResult.reason||teamResult.reason);
     } catch(e) { box.innerHTML=`<div class="search-state error-text">${esc(e.message)}</div>`; }
   }
@@ -148,22 +164,22 @@
       box.innerHTML=html;
     } catch(e) { box.innerHTML=`<div class="error-state glass"><b>No se pudieron cargar los datos</b><span>${esc(e.message)}</span></div>`; }
   }
-  function setView(view) { state.view=view; ["scores","games"].forEach(v=>{$("#"+v+"View")?.classList.toggle("hidden",v!==view);}); $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view)); $(".main-nav").classList.remove("open"); }
+  function setView(view) { if(view!=="games")window.GialloGames?.pause(); state.view=view; ["scores","games"].forEach(v=>{$("#"+v+"View")?.classList.toggle("hidden",v!==view);}); $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view)); $(".main-nav").classList.remove("open"); }
   function init() {
     const config=window.GIALLO_CONFIG||{}, ig=$("#instagramLink"); if(config.instagramUrl && safeUrl(config.instagramUrl)!=="#"){ig.href=safeUrl(config.instagramUrl);ig.classList.remove("hidden");}
     $$(".nav-item").forEach(b=>b.addEventListener("click",()=>{setView(b.dataset.view);if(b.dataset.view==="games")window.GialloGames?.init();}));
     $("#matchDate").value=state.date; $("#matchDate").addEventListener("change",e=>{state.date=e.target.value||localDate();loadScores();});
-    $("#prevDate").addEventListener("click",()=>{const d=new Date(state.date+"T12:00:00");d.setDate(d.getDate()-1);state.date=localDate(d);loadScores();});
-    $("#nextDate").addEventListener("click",()=>{const d=new Date(state.date+"T12:00:00");d.setDate(d.getDate()+1);state.date=localDate(d);loadScores();});
+    $("#prevDate").addEventListener("click",()=>{const d=new Date(state.date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);state.date=d.toISOString().slice(0,10);loadScores();});
+    $("#nextDate").addEventListener("click",()=>{const d=new Date(state.date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);state.date=d.toISOString().slice(0,10);loadScores();});
     $("#todayBtn").addEventListener("click",()=>{state.date=localDate();loadScores();}); $("#refreshBtn").addEventListener("click",loadScores);
     $("#liveOnly").addEventListener("click",()=>{state.liveOnly=!state.liveOnly;$("#liveOnly").classList.toggle("active",state.liveOnly);renderGroups(state.liveOnly?state.matches.filter(isLive):state.matches,$("#matchesArea"));$$(".details-btn").forEach(b=>b.addEventListener("click",()=>showDetails(b.dataset.detail))); $$(".competition-title").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.leagueId)openLeague(b.dataset.leagueId,b.dataset.league);}));});
     $("#showAll").addEventListener("click",()=>{state.liveOnly=false;$("#liveOnly").classList.remove("active");renderGroups(state.matches,$("#matchesArea"));$$(".details-btn").forEach(b=>b.addEventListener("click",()=>showDetails(b.dataset.detail))); $$(".competition-title").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.leagueId)openLeague(b.dataset.leagueId,b.dataset.league);}));});
-    let leagueSearchTimer;$("#leagueSearchBtn").addEventListener("click",()=>searchLeagues($("#leagueQuery").value.trim(),"#leagueResults"));$("#leagueQuery").addEventListener("input",e=>{clearTimeout(leagueSearchTimer);const q=e.target.value.trim();if(q.length<2){$("#leagueResults").innerHTML="";return;}leagueSearchTimer=setTimeout(()=>searchLeagues(q,"#leagueResults"),350);});$("#leagueQuery").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(leagueSearchTimer);searchLeagues(e.target.value.trim(),"#leagueResults");}});
-    $("#clearFilter").addEventListener("click",()=>{state.league=null;state.clubMatches=null;state.clubName="";$("#leagueQuery").value="";$("#clearFilter").classList.add("hidden");loadScores();});
+    let leagueSearchTimer;$("#leagueSearchBtn").addEventListener("click",()=>searchLeagues($("#leagueQuery").value.trim(),"#leagueResults"));$("#leagueQuery").addEventListener("input",e=>{clearTimeout(leagueSearchTimer);const q=e.target.value.trim();searchRequest++;if(q.length<2){$("#leagueResults").innerHTML="";return;}leagueSearchTimer=setTimeout(()=>searchLeagues(q,"#leagueResults"),350);});$("#leagueQuery").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(leagueSearchTimer);searchLeagues(e.target.value.trim(),"#leagueResults");}});
+    $("#clearFilter").addEventListener("click",()=>{searchRequest++;state.league=null;state.clubMatches=null;state.clubName="";$("#leagueQuery").value="";$("#clearFilter").classList.add("hidden");loadScores();});
     $("#leagueModalClose").addEventListener("click",()=>$("#leagueModal").classList.add("hidden")); $("[data-close-league]").addEventListener("click",()=>$("#leagueModal").classList.add("hidden"));
     $("#modalClose").addEventListener("click",()=>$("#matchModal").classList.add("hidden")); $("#matchBackdrop").addEventListener("click",()=>$("#matchModal").classList.add("hidden")); document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#matchModal").classList.add("hidden");$("#leagueModal").classList.add("hidden");}});
     $("#menuToggle").addEventListener("click",()=>$(".main-nav").classList.toggle("open"));
-    loadScores(); setInterval(()=>{if(state.view==="scores"&&document.visibilityState==="visible")loadScores(true);},60_000);
+    renderFavorites(); loadScores(); setInterval(()=>{if(state.view==="scores"&&document.visibilityState==="visible")loadScores(true);},60_000);
     if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
   }
   document.addEventListener("DOMContentLoaded",init);

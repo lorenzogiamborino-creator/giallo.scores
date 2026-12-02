@@ -38,6 +38,10 @@
           <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o club" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar ligas y clubes">⌕</button><div class="league-results" id="leagueResults"></div></div>
           <button class="clear-filter hidden" id="clearFilter">Quitar filtro ×</button>
         </div>
+        <section class="favorites-panel glass-subtle" aria-labelledby="favoritesTitle">
+          <div class="favorites-heading"><div><h2 id="favoritesTitle">Tus equipos favoritos</h2><p>Guardados solo en este dispositivo, sin cuenta.</p></div><span aria-hidden="true">☆</span></div>
+          <div id="favoritesList" class="favorites-list"></div>
+        </section>
         <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo</span><button id="showAll">Ver todos</button></div>
         <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos…</span></div></div>
         <p class="data-note">Actualización automática cada minuto · Horarios de Argentina</p>
