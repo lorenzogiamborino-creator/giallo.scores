@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050608">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="description" content="Resultados y partidos de fútbol, agrupados por competición.">
   <meta property="og:title" content="Giallo Scores">
   <meta property="og:description" content="Resultados de fútbol y partidos en vivo.">
@@ -16,7 +20,7 @@
       <a class="brand" href="#inicio" aria-label="Giallo Scores, inicio">GIALLO <span>SCORES</span></a>
       <nav class="main-nav" aria-label="Secciones">
         <button class="nav-item active" data-view="scores">Resultados</button>
-        <button class="nav-item" data-view="standings">Tablas</button>
+        <button class="nav-item" data-view="games">Minijuegos</button>
       </nav>
       <span class="live-indicator"><i></i> Fútbol en vivo</span>
       <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
@@ -32,20 +36,17 @@
           <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o copa" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar competición">⌕</button><div class="league-results" id="leagueResults"></div></div>
           <button class="clear-filter hidden" id="clearFilter">Quitar filtro ×</button>
         </div>
-        <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo de SportAPI</span><button id="showAll">Ver todos</button></div>
+        <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo</span><button id="showAll">Ver todos</button></div>
         <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos…</span></div></div>
-        <p class="data-note">Datos de SportAPI. La disponibilidad depende de la cobertura de cada competición.</p>
+        <p class="data-note">Actualización automática cada minuto · Horarios de Argentina</p>
       </section>
-      <section class="standings-view hidden" id="standingsView">
-        <div class="section-heading"><div><h1>Tablas y goleadores</h1><p>Buscá una competición para consultar sus datos.</p></div><button class="refresh-btn" id="backScores">← Resultados</button></div>
-        <div class="lookup-panel glass"><div class="lookup-copy"><b>Buscar competición</b></div><div class="lookup-input"><input id="tableLeagueQuery" type="search" placeholder="Ej.: Argentina, Champions…"><button id="tableLeagueSearchBtn">Buscar</button></div></div>
-        <div id="leagueChoices" class="league-choice-list"></div><div id="tablesContent"></div>
-      </section>
+      <section class="games-view hidden" id="gamesView"><div class="section-heading"><div><h1>Minijuegos</h1><p>Diez desafíos futboleros para jugar un rato.</p></div></div><div id="gamesMenu" class="games-grid"></div><div id="gameStage" class="game-stage hidden" aria-live="polite"></div></section>
     </main>
     <footer class="footer"><div class="footer-brand"><b>GIALLO SCORES</b><small>Creado por Lorenzo Giamborino</small></div><a class="instagram-link hidden" id="instagramLink" href="#" target="_blank" rel="noopener noreferrer">Instagram ↗</a></footer>
     <div class="toast" id="toast" role="status"></div>
   </div>
-  <div class="modal hidden" id="matchModal" role="dialog" aria-modal="true" aria-label="Detalle del partido"><div class="modal-backdrop"></div><div class="modal-card glass"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="matchDetails"></div></div></div>
-  <script src="app-config.js"></script><script src="app.js" defer></script>
+  <div class="modal hidden" id="leagueModal" role="dialog" aria-modal="true" aria-label="Tabla de la competición"><div class="modal-backdrop" data-close-league></div><div class="modal-card glass"><button class="modal-close" id="leagueModalClose" aria-label="Cerrar">×</button><div id="tablesContent"></div></div></div>
+  <div class="modal hidden" id="matchModal" role="dialog" aria-modal="true" aria-label="Detalle del partido"><div class="modal-backdrop" id="matchBackdrop"></div><div class="modal-card glass"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="matchDetails"></div></div></div>
+  <script src="app-config.js"></script><script src="games.js" defer></script><script src="app.js" defer></script>
 </body>
 </html>
