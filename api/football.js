@@ -118,6 +118,12 @@ module.exports = async (req, res) => {
       if (responseCache.size >= 500) responseCache.delete(responseCache.keys().next().value);
       responseCache.set(key,{result,expires:Date.now()+TTL[tool]});
     }
+    if (result?.isError) {
+      const text = (Array.isArray(result.content) ? result.content : []).map(item => String(item?.text || "")).join(" ");
+      const limited = /quota|daily.*limit|rate.?limit|request limit/i.test(text);
+      const safeMessage = limited ? "Daily request limit reached. Limit resets at midnight UTC." : "No se pudieron obtener los datos en este momento.";
+      return send(res, 200, { ok: true, data: { isError: true, content: [{ type: "text", text: safeMessage }] } });
+    }
     return send(res, 200, { ok: true, data: result });
   } catch (error) {
     const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 502;
