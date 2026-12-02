@@ -1,5 +1,6 @@
 {
   "functions": {
-    "api/football.js": { "maxDuration": 15 }
+    "api/football.js": { "maxDuration": 15 },
+    "api/team-logo.js": { "maxDuration": 12 }
   }
 }
