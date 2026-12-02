@@ -3,96 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a12">
-  <meta name="description" content="Giallo Scores: resultados reales de fútbol, estadísticas y un reto copero para jugar.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Giallo Scores — Giallo Indumentaria">
-  <meta property="og:description" content="Fútbol en vivo, resultados y espíritu copero.">
-  <title>Giallo Scores — Giallo Indumentaria</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#050608">
+  <meta name="description" content="Resultados y partidos de fútbol, agrupados por competición.">
+  <meta property="og:title" content="Giallo Scores">
+  <meta property="og:description" content="Resultados de fútbol y partidos en vivo.">
+  <title>Giallo Scores — Fútbol en vivo</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
-    <header class="topbar glass">
-      <a class="brand" href="#inicio" aria-label="Giallo Scores, inicio">
-        <span class="brand-mark"><span></span><span></span><span></span></span>
-        <span class="brand-copy"><strong>GIALLO<span>°</span></strong><small>INDUMENTARIA · SCORES</small></span>
-      </a>
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Giallo Scores, inicio">GIALLO <span>SCORES</span></a>
       <nav class="main-nav" aria-label="Secciones">
         <button class="nav-item active" data-view="scores">Resultados</button>
         <button class="nav-item" data-view="standings">Tablas</button>
-        <button class="nav-item" data-view="game">Reto copero</button>
       </nav>
-      <div class="top-actions">
-        <span class="live-indicator"><i></i> EN VIVO</span>
-        <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
-      </div>
+      <span class="live-indicator"><i></i> Fútbol en vivo</span>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
     </header>
-
     <main id="inicio">
-      <section class="hero">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-line"></span> EL FÚTBOL, AL INSTANTE</div>
-          <h1>La pasión no<br>se <em>pausa.</em></h1>
-          <p>Marcadores y estadísticas reales. Un rincón para vivir cada partido con alma copera.</p>
-          <div class="hero-credits"><span class="avatar">LG</span><span>Una idea de <b>Lorenzo Giamborino</b></span></div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-          <div class="hero-ball">⚽</div>
-          <div class="floating-tag tag-top"><span class="tag-dot"></span> FÚTBOL REAL · SIN MARCADORES FICTICIOS</div>
-          <div class="floating-tag tag-bottom"><span class="spark">✦</span> EL JUEGO SIGUE</div>
-        </div>
-      </section>
-
       <section class="score-view" id="scoresView">
         <div class="section-heading">
-          <div><div class="eyebrow">CANCHA ABIERTA</div><h2>Partidos <em>y resultados</em></h2></div>
-          <div class="head-controls">
-            <button class="pill-toggle active" id="liveOnly"><span class="pulse"></span> En vivo <b id="liveCount">—</b></button>
-            <button class="refresh-btn" id="refreshBtn" title="Actualizar">↻ <span>Actualizar</span></button>
-          </div>
+          <div><h1>Resultados de fútbol</h1><p>Partidos y marcadores por competición</p></div>
+          <div class="head-controls"><button class="pill-toggle" id="liveOnly"><span class="pulse"></span> En vivo <b id="liveCount">—</b></button><button class="refresh-btn" id="refreshBtn" title="Actualizar">↻ <span>Actualizar</span></button></div>
         </div>
         <div class="toolbar glass-subtle">
-          <div class="date-control"><button id="prevDate" aria-label="Día anterior">‹</button><label for="matchDate">FECHA</label><input id="matchDate" type="date"><button id="nextDate" aria-label="Día siguiente">›</button><button class="today-btn" id="todayBtn">Hoy</button></div>
-          <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o copa…" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar competición">⌕</button><div class="league-results" id="leagueResults"></div></div>
+          <div class="date-control"><button id="prevDate" aria-label="Día anterior">‹</button><label for="matchDate">Fecha</label><input id="matchDate" type="date"><button id="nextDate" aria-label="Día siguiente">›</button><button class="today-btn" id="todayBtn">Hoy</button></div>
+          <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o copa" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar competición">⌕</button><div class="league-results" id="leagueResults"></div></div>
           <button class="clear-filter hidden" id="clearFilter">Quitar filtro ×</button>
         </div>
-        <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span><b>En juego ahora</b> · marcadores actualizados por SportAPI</span><button id="showAll">Ver todos los partidos ↓</button></div>
-        <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos reales…</span></div></div>
-        <p class="data-note"><span>i</span> Los datos provienen de SportAPI. La disponibilidad depende de la cobertura de cada competición.</p>
+        <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo de SportAPI</span><button id="showAll">Ver todos</button></div>
+        <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos…</span></div></div>
+        <p class="data-note">Datos de SportAPI. La disponibilidad depende de la cobertura de cada competición.</p>
       </section>
-
       <section class="standings-view hidden" id="standingsView">
-        <div class="section-heading"><div><div class="eyebrow">LA LUCHA POR LA COPA</div><h2>Tablas <em>y goleadores</em></h2></div><button class="refresh-btn" id="backScores">← Volver a resultados</button></div>
-        <div class="lookup-panel glass"><div class="lookup-icon">⌕</div><div class="lookup-copy"><b>Elegí una competición</b><span>Buscá una liga para consultar tabla o goleadores.</span></div><div class="lookup-input"><input id="tableLeagueQuery" type="search" placeholder="Ej.: Argentina, Champions…"><button id="tableLeagueSearchBtn">Buscar</button></div></div>
-        <div id="leagueChoices" class="league-choice-list"></div>
-        <div id="tablesContent"></div>
-      </section>
-
-      <section class="game-view hidden" id="gameView">
-        <div class="section-heading"><div><div class="eyebrow">MINIJUEGO · ELIMINACIÓN DIRECTA</div><h2>Reto <em>copero</em></h2></div><span class="game-chip">5 PENALES · 1 CAMPEÓN</span></div>
-        <div class="game-layout">
-          <div class="game-card glass">
-            <div class="game-topline"><span class="trophy">🏆</span><div><b>La tanda decisiva</b><span>Elegí dónde patear y tratá de adivinar dónde vuela el arquero.</span></div></div>
-            <div class="scoreboard"><div class="score-side"><small>VOS</small><strong id="playerScore">0</strong></div><div class="score-center"><span id="gameRound">RONDA 1 / 5</span><b id="gameStatus">Prepará la tanda</b></div><div class="score-side keeper"><small>ARQUERO</small><strong id="keeperScore">0</strong></div></div>
-            <div class="goal-wrap"><div class="goal-net"><div class="goal-crossbar"></div><button class="shot-zone zone-left" data-shot="left" aria-label="Patear a la izquierda"></button><button class="shot-zone zone-center" data-shot="center" aria-label="Patear al centro"></button><button class="shot-zone zone-right" data-shot="right" aria-label="Patear a la derecha"></button><div class="keeper" id="keeper">🧤</div><div class="game-ball hidden" id="gameBall">⚽</div></div><div class="goal-labels"><span>ESQUINA</span><span>AL MEDIO</span><span>ESQUINA</span></div></div>
-            <div class="game-controls"><p id="gameHint">Tocá una zona del arco para patear.</p><button class="primary-btn hidden" id="playAgain">Jugar otra vez <span>↻</span></button></div>
-          </div>
-          <aside class="rules-card glass-subtle"><div class="eyebrow">REGLAS DEL DESAFÍO</div><h3>La gloria se gana<br>desde los doce pasos.</h3><ol><li><span>01</span> Elegí una de las tres zonas.</li><li><span>02</span> Si el arquero va a otro lado, ¡gol!</li><li><span>03</span> Cinco tiros. Más goles gana.</li></ol><div class="fair-play">✦ <span>Minijuego recreativo. No usa apuestas ni dinero.</span></div></aside>
-        </div>
+        <div class="section-heading"><div><h1>Tablas y goleadores</h1><p>Buscá una competición para consultar sus datos.</p></div><button class="refresh-btn" id="backScores">← Resultados</button></div>
+        <div class="lookup-panel glass"><div class="lookup-copy"><b>Buscar competición</b></div><div class="lookup-input"><input id="tableLeagueQuery" type="search" placeholder="Ej.: Argentina, Champions…"><button id="tableLeagueSearchBtn">Buscar</button></div></div>
+        <div id="leagueChoices" class="league-choice-list"></div><div id="tablesContent"></div>
       </section>
     </main>
-
-    <footer class="footer"><div class="footer-brand"><span class="brand-mark small"><span></span><span></span><span></span></span><span><b>GIALLO</b><small>FÚTBOL CON IDENTIDAD</small></span></div><div class="footer-credit">Creado por <b>Lorenzo Giamborino</b></div><a class="instagram-link" id="instagramLink" href="#" target="_blank" rel="noopener noreferrer"><span class="insta-icon">◎</span> Instagram <span>↗</span></a></footer>
+    <footer class="footer"><div class="footer-brand"><b>GIALLO SCORES</b><small>Creado por Lorenzo Giamborino</small></div><a class="instagram-link hidden" id="instagramLink" href="#" target="_blank" rel="noopener noreferrer">Instagram ↗</a></footer>
     <div class="toast" id="toast" role="status"></div>
   </div>
-  <div class="modal hidden" id="matchModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-backdrop" data-close="true"></div><div class="modal-card glass"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="matchDetails"></div></div></div>
-  <script src="app-config.js"></script>
-  <script src="app.js" defer></script>
+  <div class="modal hidden" id="matchModal" role="dialog" aria-modal="true" aria-label="Detalle del partido"><div class="modal-backdrop"></div><div class="modal-card glass"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="matchDetails"></div></div></div>
+  <script src="app-config.js"></script><script src="app.js" defer></script>
 </body>
 </html>

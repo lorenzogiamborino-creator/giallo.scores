@@ -2,7 +2,7 @@
   const $ = (q, root=document) => root.querySelector(q);
   const $$ = (q, root=document) => [...root.querySelectorAll(q)];
   const API = "/api/football";
-  const state = { date: localDate(), liveOnly: false, league: null, matches: [], live: [], view: "scores", toastTimer: null, game: null };
+  const state = { date: localDate(), liveOnly: false, league: null, matches: [], live: [], view: "scores", toastTimer: null };
   function localDate(d=new Date()) { const x=new Date(d.getTime()-d.getTimezoneOffset()*60000); return x.toISOString().slice(0,10); }
   function esc(v="") { return String(v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function safeUrl(v) { try { const u=new URL(v); return ["https:","http:"].includes(u.protocol) ? u.href : "#"; } catch { return "#"; } }
@@ -43,11 +43,11 @@
   }
   function renderMatch(m) {
     const t=teams(m), id=get(m,"match_id","id","fixture_id"), hs=String(get(m,"home_short","home_team_short")||t.home), as=String(get(m,"away_short","away_team_short")||t.away);
-    return `<article class="match-card glass" data-match-id="${esc(id)}"><div class="match-top"><span class="match-comp">${esc(competition(m))}</span>${badge(m)}<button class="details-btn" data-detail="${esc(id)}">Detalle ↗</button></div><div class="match-body"><div class="team home-team">${teamLogo(t.homeLogo,t.home)}<span>${esc(hs)}</span></div><div class="match-score">${scoreText(m)}<small>${esc(get(m,"stage","round")||status(m))}</small></div><div class="team away-team"><span>${esc(as)}</span>${teamLogo(t.awayLogo,t.away)}</div></div><div class="match-bottom"><span>${esc(get(m,"venue","stadium")||"Partido")}</span><span class="match-id">${id?"#"+esc(id):""}</span></div></article>`;
+    return `<article class="match-card" data-match-id="${esc(id)}"><div class="match-state">${badge(m)}</div><div class="team home-team">${teamLogo(t.homeLogo,t.home)}<span>${esc(hs)}</span></div><div class="match-score">${scoreText(m)}</div><div class="team away-team">${teamLogo(t.awayLogo,t.away)}<span>${esc(as)}</span></div><button class="details-btn" data-detail="${esc(id)}" aria-label="Ver detalle de ${esc(hs)} y ${esc(as)}">›</button></article>`;
   }
   function renderGroups(matches,container) {
     const groups=groupMatches(matches); if(!matches.length) { container.innerHTML=`<div class="empty-state glass"><div class="empty-ball">⚽</div><b>No hay partidos para mostrar</b><span>Probá con otra fecha o quitá el filtro de competición.</span></div>`; return; }
-    container.innerHTML=groups.map(([name,items])=>`<div class="competition-group"><div class="competition-heading"><span class="competition-emblem">✦</span><b>${esc(name)}</b><span class="competition-count">${items.length} ${items.length===1?"partido":"partidos"}</span><i></i></div><div class="match-grid">${items.map(renderMatch).join("")}</div></div>`).join("");
+    container.innerHTML=groups.map(([name,items])=>`<section class="competition-group glass"><div class="competition-heading"><b>${esc(name)}</b><span class="competition-count">${items.length} ${items.length===1?"partido":"partidos"}</span></div><div class="match-grid">${items.map(renderMatch).join("")}</div></section>`).join("");
     watchBrokenLogos(container);
   }
   async function loadScores() {
@@ -61,7 +61,7 @@
       let live=liveResult.status==="fulfilled"?arr(liveResult.value):[];
       state.live=live;
       const merged=[], seen=new Set();
-      [...live,...day].forEach(m=>{const id=get(m,"match_id","id","fixture_id"); if(id!==""){if(seen.has(String(id))) return; seen.add(String(id));} merged.push(m);});
+      [...(state.date===localDate()?live:[]),...day].forEach(m=>{const id=get(m,"match_id","id","fixture_id"); if(id!==""){if(seen.has(String(id))) return; seen.add(String(id));} merged.push(m);});
       state.matches=merged;
       const actualLive=state.matches.filter(isLive); $("#liveCount").textContent=actualLive.length;
       $("#liveBanner").classList.toggle("hidden",!actualLive.length);
@@ -105,21 +105,9 @@
       box.innerHTML=html; $("#leagueMatchesBtn")?.addEventListener("click",()=>{state.league=league;$("#leagueQuery").value=league.name;$("#clearFilter").classList.remove("hidden");setView("scores");loadScores();});
     } catch(e) { box.innerHTML=`<div class="error-state glass"><b>No se pudieron cargar los datos</b><span>${esc(e.message)}</span></div>`; }
   }
-  function setView(view) { state.view=view; ["scores","standings","game"].forEach(v=>{$("#"+v+"View")?.classList.toggle("hidden",v!==view);}); $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view)); $(".main-nav").classList.remove("open"); }
-  function initGame() { state.game={round:0,player:0,keeper:0,over:false}; updateGame(); $("#keeper").style.transform="translateX(-50%)"; $("#playAgain").classList.add("hidden"); $("#gameHint").textContent="Tocá una zona del arco para patear."; $("#gameStatus").textContent="Prepará la tanda"; $("#gameBall").classList.add("hidden"); }
-  function updateGame() { const g=state.game; $("#playerScore").textContent=g.player; $("#keeperScore").textContent=g.keeper; $("#gameRound").textContent=g.over?"TANDA FINALIZADA":`RONDA ${Math.min(g.round+1,5)} / 5`; }
-  function takeShot(shot) {
-    const g=state.game; if(g.over) return;
-    const keeper=["left","center","right"][Math.floor(Math.random()*3)], ball=$("#gameBall"), glove=$("#keeper");
-    const x={left:"-50%",center:"-50%",right:"-50%"}; glove.style.transform=`translateX(${keeper==="left"?"-125%":keeper==="right"?"25%":"-50%"}) rotate(${keeper==="left"?"-22deg":keeper==="right"?"22deg":"0deg"})`;
-    ball.classList.remove("hidden"); ball.className=`game-ball ball-${shot}`;
-    g.round++; const goal=keeper!==shot; if(goal) g.player++; else g.keeper++; updateGame();
-    $("#gameStatus").textContent=goal?"¡GOLAZO! ⚽":"¡ATAJÓ! 🧤";
-    $("#gameHint").textContent=goal?"La mandaste al fondo. ¡Bien pateado!":"El arquero te leyó el remate.";
-    if(g.round>=5) {g.over=true;const outcome=g.player>g.keeper?"¡COPA PARA VOS! 🏆":g.player===g.keeper?"¡EMPATE! A penales otra vez":"El arquero se quedó con la tanda"; $("#gameStatus").textContent=outcome;$("#gameHint").textContent=`Resultado final: ${g.player} a ${g.keeper}.`;$("#playAgain").classList.remove("hidden");}
-  }
+  function setView(view) { state.view=view; ["scores","standings"].forEach(v=>{$("#"+v+"View")?.classList.toggle("hidden",v!==view);}); $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view)); $(".main-nav").classList.remove("open"); }
   function init() {
-    const config=window.GIALLO_CONFIG||{}, ig=$("#instagramLink"); if(config.instagramUrl){ig.href=safeUrl(config.instagramUrl); if(ig.href==="#") ig.addEventListener("click",e=>{e.preventDefault();toast("Agregá el link de Instagram en app-config.js antes de publicar.");});} else {ig.href="#";ig.addEventListener("click",e=>{e.preventDefault();toast("Falta agregar tu link de Instagram en app-config.js.");});}
+    const config=window.GIALLO_CONFIG||{}, ig=$("#instagramLink"); if(config.instagramUrl && safeUrl(config.instagramUrl)!=="#"){ig.href=safeUrl(config.instagramUrl);ig.classList.remove("hidden");}
     $$(".nav-item").forEach(b=>b.addEventListener("click",()=>{setView(b.dataset.view);if(b.dataset.view==="standings")$("#tableLeagueQuery").focus({preventScroll:true});}));
     $("#matchDate").value=state.date; $("#matchDate").addEventListener("change",e=>{state.date=e.target.value||localDate();loadScores();});
     $("#prevDate").addEventListener("click",()=>{const d=new Date(state.date+"T12:00:00");d.setDate(d.getDate()-1);state.date=localDate(d);loadScores();});
@@ -130,10 +118,9 @@
     $("#leagueSearchBtn").addEventListener("click",()=>searchLeagues($("#leagueQuery").value.trim(),"#leagueResults")); $("#leagueQuery").addEventListener("keydown",e=>{if(e.key==="Enter")searchLeagues(e.target.value.trim(),"#leagueResults");});
     $("#clearFilter").addEventListener("click",()=>{state.league=null;$("#leagueQuery").value="";$("#clearFilter").classList.add("hidden");loadScores();});
     $("#tableLeagueSearchBtn").addEventListener("click",()=>searchLeagues($("#tableLeagueQuery").value.trim(),"#leagueChoices")); $("#tableLeagueQuery").addEventListener("keydown",e=>{if(e.key==="Enter")searchLeagues(e.target.value.trim(),"#leagueChoices");}); $("#backScores").addEventListener("click",()=>setView("scores"));
-    $$(".shot-zone").forEach(b=>b.addEventListener("click",()=>takeShot(b.dataset.shot))); $("#playAgain").addEventListener("click",initGame);
     $("#modalClose").addEventListener("click",()=>$("#matchModal").classList.add("hidden")); $(".modal-backdrop").addEventListener("click",()=>$("#matchModal").classList.add("hidden")); document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#matchModal").classList.add("hidden");});
     $("#menuToggle").addEventListener("click",()=>$(".main-nav").classList.toggle("open"));
-    initGame(); loadScores(); setInterval(()=>{if(state.view==="scores")loadScores();},60000);
+    loadScores(); setInterval(()=>{if(state.view==="scores")loadScores();},60000);
   }
   document.addEventListener("DOMContentLoaded",init);
 })();

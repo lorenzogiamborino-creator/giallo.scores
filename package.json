@@ -2,6 +2,6 @@
   "name": "giallo-scores",
   "version": "1.0.0",
   "private": true,
-  "description": "Resultados de fútbol y reto copero con SportAPI",
+  "description": "Resultados de fútbol con SportAPI",
   "engines": { "node": ">=18" }
 }
