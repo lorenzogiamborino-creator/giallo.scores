@@ -6,6 +6,10 @@ const ALLOWED = new Set([
   "get_player_match_stats"
 ]);
 const memoryRate = new Map();
+// Shared within a warm server instance; avoids repeated identical requests.
+const responseCache = new Map();
+const pending = new Map();
+const TTL = {get_matches:300000,get_live_matches:50000,get_match:45000,get_standings:300000,get_top_players:300000,find_leagues:3600000,find_teams:3600000,get_team:300000};
 const ONE_MINUTE = 60_000;
 
 function send(res, status, body) {
@@ -93,11 +97,24 @@ module.exports = async (req, res) => {
   const apiKey = process.env.SPORTAPI_KEY;
   if (!apiKey) return send(res, 503, { error: "Falta configurar SPORTAPI_KEY en las variables de entorno de Vercel." });
   try {
-    const result = await mcpCall(tool, args, apiKey);
+    const key = `${tool}:${JSON.stringify(args)}`;
+    const cached = responseCache.get(key);
+    if (cached && cached.expires > Date.now()) return send(res, 200, {ok:true,data:cached.result});
+    let request = pending.get(key);
+    if (!request) {
+      request = mcpCall(tool, args, apiKey);
+      pending.set(key, request);
+    }
+    let result;
+    try { result = await request; } finally { if (pending.get(key) === request) pending.delete(key); }
+    if (!result?.isError && TTL[tool]) {
+      if (responseCache.size >= 500) responseCache.delete(responseCache.keys().next().value);
+      responseCache.set(key,{result,expires:Date.now()+TTL[tool]});
+    }
     return send(res, 200, { ok: true, data: result });
   } catch (error) {
     const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 502;
-    const message = status === 401 ? "SportAPI rechazó la clave. Verificá que esté vigente." : status === 429 ? "Se alcanzó el límite de consultas de SportAPI." : (error.message || "No se pudo consultar SportAPI.").slice(0, 300);
+    const message = status === 401 ? "El servicio de datos no pudo autenticar la consulta." : status === 429 ? "Se alcanzó el límite de consultas del servicio de datos." : "No se pudo consultar el servicio de datos en este momento.";
     return send(res, status, { error: message });
   }
 };
