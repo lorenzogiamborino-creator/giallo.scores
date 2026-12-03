@@ -20,13 +20,8 @@
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#inicio" aria-label="Giallo Scores, inicio">GIALLO <span>SCORES</span></a>
-      <nav class="main-nav" aria-label="Secciones">
-        <button class="nav-item active" data-view="scores">Resultados</button>
-        <button class="nav-item" data-view="games">Minijuegos</button>
-      </nav>
       <button class="auth-button" id="authButton" type="button">Iniciar sesión</button>
       <span class="live-indicator"><i></i> Fútbol en vivo</span>
-      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
     </header>
     <main id="inicio">
       <section class="score-view" id="scoresView">
@@ -47,12 +42,12 @@
           <button id="headToHeadButton" type="button">Enfrentamientos</button>
         </div>
         <section class="favorites-panel glass-subtle" aria-labelledby="favoritesTitle">
-          <div class="favorites-heading"><div><h2 id="favoritesTitle">Tus equipos favoritos</h2><p id="favoritesNote">Guardados solo en este dispositivo, sin cuenta.</p></div><span aria-hidden="true">☆</span></div>
+          <div class="favorites-heading"><div><h2 id="favoritesTitle">Tus equipos favoritos</h2></div><span aria-hidden="true">☆</span></div>
           <div class="favorite-alert-controls"><button id="favoriteAlertsButton" type="button" aria-pressed="false">Activar avisos de goles</button><span id="favoriteAlertsNote" aria-live="polite">Avisos mientras la app esté abierta en Resultados.</span></div>
           <div id="favoritesList" class="favorites-list"></div>
         </section>
         <section class="club-ranking-panel glass-subtle" aria-labelledby="clubRankingTitle">
-          <div class="favorites-heading"><div><h2 id="clubRankingTitle">Ranking de clubes favoritos</h2><p>Por cantidad de cuentas que guardaron cada club. No mostramos quiénes son.</p></div><span aria-hidden="true">🏆</span></div>
+          <div class="favorites-heading"><div><h2 id="clubRankingTitle">Ranking de clubes favoritos</h2></div><span aria-hidden="true">🏆</span></div>
           <div id="clubRankingList" class="club-ranking-list"><p class="club-ranking-empty">Iniciá sesión para ver el ranking.</p></div>
         </section>
         <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo</span><button id="showAll">Ver todos</button></div>
@@ -61,6 +56,7 @@
       </section>
       <section class="games-view hidden" id="gamesView"><div class="section-heading"><div><h1>Minijuegos</h1><p>Diez desafíos futboleros para jugar, mejorar y superar tu récord.</p></div></div><div id="gamesMenu" class="games-grid"></div><div id="gameStage" class="game-stage hidden" aria-live="polite"></div></section>
     </main>
+    <nav class="main-nav bottom-nav glass" aria-label="Secciones"><button class="nav-item active" data-view="scores" aria-current="page">Resultados</button><button class="nav-item" data-view="games">Minijuegos</button></nav>
     <footer class="footer"><div class="footer-brand"><b>GIALLO SCORES</b><small>Creado por Lorenzo Giamborino</small></div><a class="instagram-link hidden" id="instagramLink" href="#" target="_blank" rel="noopener noreferrer">Instagram ↗</a></footer>
     <div class="toast" id="toast" role="status"></div>
   </div>

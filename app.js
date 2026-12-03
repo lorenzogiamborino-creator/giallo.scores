@@ -211,7 +211,7 @@
       box.innerHTML=html;
     } catch(e) { box.innerHTML=`<div class="error-state glass"><b>No se pudieron cargar los datos</b><span>${esc(e.message)}</span></div>`; }
   }
-  function setView(view) { if(view!=="games")window.GialloGames?.pause(); state.view=view; ["scores","games"].forEach(v=>{$("#"+v+"View")?.classList.toggle("hidden",v!==view);}); $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view)); $(".main-nav").classList.remove("open"); }
+  function setView(view) { if(view!=="games")window.GialloGames?.pause(); state.view=view; ["scores","games"].forEach(v=>{$("#"+v+"View")?.classList.toggle("hidden",v!==view);}); $$(".nav-item").forEach(b=>{const active=b.dataset.view===view;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}); }
   function init() {
     const config=window.GIALLO_CONFIG||{}, ig=$("#instagramLink"); if(config.instagramUrl && safeUrl(config.instagramUrl)!=="#"){ig.href=safeUrl(config.instagramUrl);ig.classList.remove("hidden");}
     alertPermissionStatus();$("#favoriteAlertsButton").addEventListener("click",toggleFavoriteAlerts);$("#upcomingButton").addEventListener("click",showUpcoming);$("#compareButton").addEventListener("click",()=>showTeamTools("compare"));$("#headToHeadButton").addEventListener("click",()=>showTeamTools("h2h"));
@@ -231,7 +231,6 @@
     $("#clearFilter").addEventListener("click",()=>{searchRequest++;state.league=null;state.clubMatches=null;state.clubName="";$("#leagueQuery").value="";$("#clearFilter").classList.add("hidden");loadScores();});
     $("#leagueModalClose").addEventListener("click",()=>$("#leagueModal").classList.add("hidden")); $("[data-close-league]").addEventListener("click",()=>$("#leagueModal").classList.add("hidden"));
     $("#modalClose").addEventListener("click",()=>$("#matchModal").classList.add("hidden")); $("#matchBackdrop").addEventListener("click",()=>$("#matchModal").classList.add("hidden")); document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#matchModal").classList.add("hidden");$("#leagueModal").classList.add("hidden");$("#clubModal").classList.add("hidden");$("#authModal").classList.add("hidden");$("#toolModal").classList.add("hidden");}});
-    $("#menuToggle").addEventListener("click",()=>$(".main-nav").classList.toggle("open"));
     renderFavorites(); loadScores(); setInterval(()=>{if(state.view==="scores"&&document.visibilityState==="visible"&&navigator.onLine)loadScores(true);},60_000);
     window.addEventListener("offline",()=>{markScoresStale();toast("Sin conexión: se mantienen los últimos datos cargados.");});
     window.addEventListener("online",()=>{updateDataNote();if(state.view==="scores"&&document.visibilityState==="visible")loadScores(true);});
