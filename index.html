@@ -39,8 +39,16 @@
           <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o club" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar ligas y clubes">⌕</button><div class="league-results" id="leagueResults"></div></div>
           <button class="clear-filter hidden" id="clearFilter">Quitar filtro ×</button>
         </div>
+        <div class="discovery-controls glass-subtle" aria-label="Herramientas de partidos">
+          <label>País <select id="countryFilter"><option value="">Todos los disponibles</option></select></label>
+          <label>Competición <select id="competitionFilter"><option value="">Todas las disponibles</option></select></label>
+          <button id="upcomingButton" type="button">Próximos 7 días</button>
+          <button id="compareButton" type="button">Comparar favoritos</button>
+          <button id="headToHeadButton" type="button">Enfrentamientos</button>
+        </div>
         <section class="favorites-panel glass-subtle" aria-labelledby="favoritesTitle">
           <div class="favorites-heading"><div><h2 id="favoritesTitle">Tus equipos favoritos</h2><p id="favoritesNote">Guardados solo en este dispositivo, sin cuenta.</p></div><span aria-hidden="true">☆</span></div>
+          <div class="favorite-alert-controls"><button id="favoriteAlertsButton" type="button" aria-pressed="false">Activar avisos de goles</button><span id="favoriteAlertsNote" aria-live="polite">Avisos mientras la app esté abierta en Resultados.</span></div>
           <div id="favoritesList" class="favorites-list"></div>
         </section>
         <section class="club-ranking-panel glass-subtle" aria-labelledby="clubRankingTitle">
@@ -57,6 +65,7 @@
     <div class="toast" id="toast" role="status"></div>
   </div>
   <div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal-backdrop" id="authBackdrop"></div><div class="modal-card glass auth-card"><button class="modal-close" id="authClose" aria-label="Cerrar">×</button><h2 id="authTitle">Tu cuenta de Giallo</h2><p class="auth-note" id="authMessage">Podés seguir usando la app sin registrarte.</p><form id="authForm"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="tu@email.com"><label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres"><button class="primary-btn auth-submit" id="authSubmit" type="submit">Iniciar sesión</button></form><button class="auth-switch" id="authSwitch" type="button">Crear cuenta</button><button class="auth-logout hidden" id="authLogout" type="button">Cerrar sesión</button><section id="moderationPanel" class="moderation-panel hidden" aria-labelledby="moderationTitle"><h3 id="moderationTitle">Moderación</h3><p id="moderationStatus" class="moderation-status">Cola privada de mensajes y reportes.</p><button id="moderationRefresh" class="primary-btn" type="button">Actualizar cola</button><div id="moderationQueue" class="moderation-queue" aria-live="polite"></div></section></div></div>
+  <div class="modal hidden" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="toolTitle"><div class="modal-backdrop" id="toolBackdrop"></div><div class="modal-card glass tool-card"><button class="modal-close" id="toolClose" aria-label="Cerrar">×</button><h2 id="toolTitle">Herramientas de clubes</h2><div id="toolContent"></div></div></div>
   <div class="modal hidden" id="clubModal" role="dialog" aria-modal="true" aria-labelledby="clubName"><div class="modal-backdrop" id="clubBackdrop"></div><div class="modal-card glass club-card"><button class="modal-close" id="clubClose" aria-label="Cerrar ficha del club">×</button><div id="clubProfile"><div class="loading-card"><span class="spinner"></span><span>Cargando ficha del club…</span></div></div></div></div>
   <div class="modal hidden" id="leagueModal" role="dialog" aria-modal="true" aria-label="Tabla de la competición"><div class="modal-backdrop" data-close-league></div><div class="modal-card glass"><button class="modal-close" id="leagueModalClose" aria-label="Cerrar">×</button><div id="tablesContent"></div></div></div>
   <div class="modal hidden" id="matchModal" role="dialog" aria-modal="true" aria-label="Detalle del partido"><div class="modal-backdrop" id="matchBackdrop"></div><div class="modal-card glass"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="matchDetails"></div></div></div>
