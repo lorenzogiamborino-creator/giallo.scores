@@ -28,41 +28,53 @@
         <button class="auth-button sidebar-login" id="authButton" type="button">Iniciar sesión</button>
         <button id="sidebarClose" type="button" class="sidebar-close" aria-label="Cerrar menú">×</button>
       </div>
-      <nav class="sidebar-menu-list" aria-label="Funciones de Giallo Scores">
+      <nav class="sidebar-menu-list" aria-label="Menú de Giallo Scores">
         <button class="sidebar-menu-item sidebar-home-item" data-home>← <span>Volver a resultados</span></button>
-        <p class="sidebar-menu-label">FUNCIONES</p>
-        <button class="sidebar-menu-item" data-feature="search">⌕ <span>Buscar clubes o ligas</span></button>
-        <button class="sidebar-menu-item" data-feature="date">▦ <span>Elegir fecha</span></button>
-        <button class="sidebar-menu-item" data-feature="filters">☷ <span>Filtros y atajos</span></button>
-        <button class="sidebar-menu-item" data-feature="upcoming">◷ <span>Próximos 7 días</span></button>
-        <button class="sidebar-menu-item" data-feature="compare">⇄ <span>Comparar favoritos</span></button>
-        <button class="sidebar-menu-item" data-feature="h2h">↔ <span>Enfrentamientos</span></button>
-        <button class="sidebar-menu-item" data-feature="live">● <span>En vivo y actualizar</span></button>
-        <button class="sidebar-menu-item" data-feature="favorites">☆ <span>Favoritos y avisos</span></button>
-        <button class="sidebar-menu-item" data-feature="games">⚽ <span>Minijuegos</span></button>
-        <button class="sidebar-menu-item" data-feature="backup">⇧ <span>Respaldo de favoritos</span></button>
-        <p class="sidebar-menu-label sidebar-settings-label">ANÁLISIS DEL DÍA</p>
-        <button class="sidebar-menu-item" data-analysis="summary">◫ <span>Resumen del día</span></button>
-        <button class="sidebar-menu-item" data-analysis="draws">＝ <span>Partidos empatados</span></button>
-        <button class="sidebar-menu-item" data-analysis="homewins">⌂ <span>Victorias locales</span></button>
-        <button class="sidebar-menu-item" data-analysis="awaywins">↗ <span>Victorias visitantes</span></button>
-        <button class="sidebar-menu-item" data-analysis="bothscore">⚽ <span>Marcaron ambos</span></button>
-        <button class="sidebar-menu-item" data-analysis="clean">◯ <span>Vallas invictas</span></button>
-        <button class="sidebar-menu-item" data-analysis="nilnil">0 <span>Empates 0-0</span></button>
-        <button class="sidebar-menu-item" data-analysis="three">3+ <span>Partidos con 3+ goles</span></button>
-        <button class="sidebar-menu-item" data-analysis="four">4+ <span>Partidos con 4+ goles</span></button>
-        <button class="sidebar-menu-item" data-analysis="close">1 <span>Victorias por un gol</span></button>
-        <p class="sidebar-menu-label sidebar-settings-label">AJUSTES</p>
-        <button class="sidebar-menu-item" data-setting="compact">▤ <span>Vista compacta</span></button>
-        <button class="sidebar-menu-item" data-setting="contrast">◐ <span>Alto contraste</span></button>
-        <button class="sidebar-menu-item" data-setting="motion">〰 <span>Animaciones</span></button>
-        <button class="sidebar-menu-item" data-setting="crests">♧ <span>Mostrar escudos</span></button>
-        <button class="sidebar-menu-item" data-setting="accent">◉ <span>Color de acento</span></button>
-        <button class="sidebar-menu-item" data-setting="sort">↕ <span>Orden de partidos</span></button>
-        <button class="sidebar-menu-item" data-setting="refresh">⟳ <span>Actualización automática</span></button>
-        <button class="sidebar-menu-item" data-setting="export">⇩ <span>Exportar favoritos</span></button>
-        <button class="sidebar-menu-item" data-setting="import">⇧ <span>Importar favoritos</span></button>
-        <button class="sidebar-menu-item" data-setting="textSize">A <span>Tamaño de texto</span></button>
+        <section class="sidebar-menu-group">
+          <button class="sidebar-menu-group-toggle" type="button" data-menu-group aria-expanded="false" aria-controls="menuFeatures"><span class="menu-group-icon">⚽</span><span class="menu-group-copy"><b>Funciones</b><small>Partidos, equipos y herramientas</small></span><span class="menu-group-arrow" aria-hidden="true">⌄</span></button>
+          <div class="sidebar-menu-subitems" id="menuFeatures" hidden>
+            <button class="sidebar-menu-item" data-feature="search">⌕ <span>Buscar clubes o ligas</span></button>
+            <button class="sidebar-menu-item" data-feature="date">▦ <span>Elegir fecha</span></button>
+            <button class="sidebar-menu-item" data-feature="filters">☷ <span>Filtros y atajos</span></button>
+            <button class="sidebar-menu-item" data-feature="upcoming">◷ <span>Próximos 7 días</span></button>
+            <button class="sidebar-menu-item" data-feature="compare">⇄ <span>Comparar favoritos</span></button>
+            <button class="sidebar-menu-item" data-feature="h2h">↔ <span>Enfrentamientos</span></button>
+            <button class="sidebar-menu-item" data-feature="live">● <span>En vivo y actualizar</span></button>
+            <button class="sidebar-menu-item" data-feature="favorites">☆ <span>Favoritos y avisos</span></button>
+            <button class="sidebar-menu-item" data-feature="games">⚽ <span>Minijuegos</span></button>
+            <button class="sidebar-menu-item" data-feature="backup">⇧ <span>Respaldo de favoritos</span></button>
+          </div>
+        </section>
+        <section class="sidebar-menu-group">
+          <button class="sidebar-menu-group-toggle" type="button" data-menu-group aria-expanded="false" aria-controls="menuAnalysis"><span class="menu-group-icon">◫</span><span class="menu-group-copy"><b>Análisis</b><small>Estadísticas de los partidos</small></span><span class="menu-group-arrow" aria-hidden="true">⌄</span></button>
+          <div class="sidebar-menu-subitems" id="menuAnalysis" hidden>
+            <button class="sidebar-menu-item" data-analysis="summary">◫ <span>Resumen del día</span></button>
+            <button class="sidebar-menu-item" data-analysis="draws">＝ <span>Partidos empatados</span></button>
+            <button class="sidebar-menu-item" data-analysis="homewins">⌂ <span>Victorias locales</span></button>
+            <button class="sidebar-menu-item" data-analysis="awaywins">↗ <span>Victorias visitantes</span></button>
+            <button class="sidebar-menu-item" data-analysis="bothscore">⚽ <span>Marcaron ambos</span></button>
+            <button class="sidebar-menu-item" data-analysis="clean">◯ <span>Vallas invictas</span></button>
+            <button class="sidebar-menu-item" data-analysis="nilnil">0 <span>Empates 0-0</span></button>
+            <button class="sidebar-menu-item" data-analysis="three">3+ <span>Partidos con 3+ goles</span></button>
+            <button class="sidebar-menu-item" data-analysis="four">4+ <span>Partidos con 4+ goles</span></button>
+            <button class="sidebar-menu-item" data-analysis="close">1 <span>Victorias por un gol</span></button>
+          </div>
+        </section>
+        <section class="sidebar-menu-group">
+          <button class="sidebar-menu-group-toggle" type="button" data-menu-group aria-expanded="false" aria-controls="menuSettings"><span class="menu-group-icon">⚙</span><span class="menu-group-copy"><b>Ajustes</b><small>Personalizá y guardá tus datos</small></span><span class="menu-group-arrow" aria-hidden="true">⌄</span></button>
+          <div class="sidebar-menu-subitems" id="menuSettings" hidden>
+            <button class="sidebar-menu-item" data-setting="compact">▤ <span>Vista compacta</span></button>
+            <button class="sidebar-menu-item" data-setting="contrast">◐ <span>Alto contraste</span></button>
+            <button class="sidebar-menu-item" data-setting="motion">〰 <span>Animaciones</span></button>
+            <button class="sidebar-menu-item" data-setting="crests">♧ <span>Mostrar escudos</span></button>
+            <button class="sidebar-menu-item" data-setting="accent">◉ <span>Color de acento</span></button>
+            <button class="sidebar-menu-item" data-setting="sort">↕ <span>Orden de partidos</span></button>
+            <button class="sidebar-menu-item" data-setting="refresh">⟳ <span>Actualización automática</span></button>
+            <button class="sidebar-menu-item" data-setting="export">⇩ <span>Exportar favoritos</span></button>
+            <button class="sidebar-menu-item" data-setting="import">⇧ <span>Importar favoritos</span></button>
+            <button class="sidebar-menu-item" data-setting="textSize">A <span>Tamaño de texto</span></button>
+          </div>
+        </section>
       </nav>
     </aside>
     <div id="utilityStore" class="utility-store" aria-hidden="true">
