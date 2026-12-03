@@ -25,6 +25,7 @@
     </header>
     <main id="inicio">
       <section class="score-view" id="scoresView">
+        <div class="scores-header-area">
         <div class="section-heading">
           <div><h1>Resultados de fútbol</h1><p>Partidos y marcadores por competición</p></div>
           <div class="head-controls"><button class="pill-toggle" id="liveOnly"><span class="pulse"></span> En vivo <b id="liveCount">—</b></button><button class="refresh-btn" id="refreshBtn" title="Actualizar">↻ <span>Actualizar</span></button></div>
@@ -41,18 +42,19 @@
               <button id="compareButton" type="button">Comparar favoritos</button>
               <button id="headToHeadButton" type="button">Enfrentamientos</button>
             </div>
+                    <section class="match-tools glass-subtle" aria-label="Atajos y filtros de partidos">
+                      <div class="match-tools-row date-shortcuts"><span class="tools-label">Fecha</span><button id="yesterdayButton" type="button">Ayer</button><button id="tomorrowButton" type="button">Mañana</button></div>
+                      <label class="local-match-search"><span class="tools-label">Equipo</span><input id="localMatchQuery" type="search" placeholder="Filtrar partidos cargados" maxlength="60" aria-label="Filtrar partidos cargados por equipo"></label>
+                      <label class="status-filter"><span class="tools-label">Estado</span><select id="matchStatusFilter" aria-label="Filtrar partidos por estado"><option value="all">Todos</option><option value="live">En vivo</option><option value="upcoming">Próximos</option><option value="finished">Finalizados</option></select></label>
+                      <label class="mini-check"><input id="favoriteMatchesOnly" type="checkbox"><span>Solo favoritos</span></label>
+                      <label class="mini-check"><input id="hideFinishedMatches" type="checkbox"><span>Ocultar finalizados</span></label>
+                      <button id="collapseLeaguesButton" class="tools-action" type="button" aria-pressed="false">Contraer ligas</button>
+                      <button id="resetMatchFilters" class="tools-action" type="button">Limpiar filtros</button>
+                      <p id="matchSummary" class="match-summary" aria-live="polite">Cargando partidos…</p>
+                    </section>
           </div>
         </div>
-        <section class="match-tools glass-subtle" aria-label="Atajos y filtros de partidos">
-          <div class="match-tools-row date-shortcuts"><span class="tools-label">Fecha</span><button id="yesterdayButton" type="button">Ayer</button><button id="tomorrowButton" type="button">Mañana</button></div>
-          <label class="local-match-search"><span class="tools-label">Equipo</span><input id="localMatchQuery" type="search" placeholder="Filtrar partidos cargados" maxlength="60" aria-label="Filtrar partidos cargados por equipo"></label>
-          <label class="status-filter"><span class="tools-label">Estado</span><select id="matchStatusFilter" aria-label="Filtrar partidos por estado"><option value="all">Todos</option><option value="live">En vivo</option><option value="upcoming">Próximos</option><option value="finished">Finalizados</option></select></label>
-          <label class="mini-check"><input id="favoriteMatchesOnly" type="checkbox"><span>Solo favoritos</span></label>
-          <label class="mini-check"><input id="hideFinishedMatches" type="checkbox"><span>Ocultar finalizados</span></label>
-          <button id="collapseLeaguesButton" class="tools-action" type="button" aria-pressed="false">Contraer ligas</button>
-          <button id="resetMatchFilters" class="tools-action" type="button">Limpiar filtros</button>
-          <p id="matchSummary" class="match-summary" aria-live="polite">Cargando partidos…</p>
-        </section>
+        </div>
         <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo</span><button id="showAll">Ver todos</button></div>
         <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos…</span></div></div>
         <p class="data-note" id="dataNote" aria-live="polite">Actualización automática cada minuto · Horarios de Argentina</p>
