@@ -153,7 +153,7 @@
     $$(".match-card",container).forEach(card=>{card.addEventListener("click",e=>{if(e.target.closest("button,a"))return;showDetails(card.dataset.matchId);});card.addEventListener("keydown",e=>{if(e.target===card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showDetails(card.dataset.matchId);}});});
     if(container?.id==="matchesArea"){if(!$("#utilityResults").classList.contains("hidden"))renderUtilityPreview(matches);renderAnalysis();}
   }
-  function renderUtilityPreview(matches){const preview=$("#utilityMatchesPreview");if(!preview||$("#utilityResults").classList.contains("hidden"))return;renderGroups(matches,preview);bindGroupButtons(preview);}
+  function renderUtilityPreview(matches){const preview=$("#utilityMatchesPreview");if(!preview||$("#utilityResults").classList.contains("hidden"))return;if(!hasCurrentFixtureData){const source=$("#matchesArea .error-state");preview.innerHTML=source?source.outerHTML.replace('id="retryLoad"','id="utilityRetryLoad"'):'<div class="empty-state glass">Cargando partidos…</div>';$("#utilityRetryLoad")?.addEventListener("click",loadScores);return;}renderGroups(matches,preview);bindGroupButtons(preview);}
   async function loadScores(quiet=false) {
     const token=++scoresRequest; lastRefreshAttempt=Date.now(); const area=$("#matchesArea"); if(!quiet||!state.matches.length){hasCurrentFixtureData=false;const summary=$("#matchSummary");if(summary)summary.textContent="Cargando partidos…";} if(!quiet||!state.matches.length) area.innerHTML=`<div class="loading-card glass"><span class="spinner"></span><span>Actualizando partidos…</span></div>`;
     $("#matchDate").value=state.date;
@@ -190,6 +190,7 @@
       markScoresStale();if(!hasCurrentFixtureData&&$("#matchSummary"))$("#matchSummary").textContent="No se pudieron cargar los partidos.";if(quiet&&state.matches.length){toast("No se pudo actualizar ahora; mantengo los marcadores que ya estaban cargados.");return;}
       area.innerHTML=`<div class="error-state glass"><div>⚠</div><b>No se pudieron cargar los partidos</b><span>${esc(e.message)}</span><button class="primary-btn" id="retryLoad">Reintentar</button></div>`;
       $("#retryLoad")?.addEventListener("click",loadScores);
+      if(!$("#utilityResults").classList.contains("hidden"))renderUtilityPreview([]);renderAnalysis();
     }
   }
   async function showDetails(id) {
