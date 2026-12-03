@@ -204,3 +204,6 @@ body[data-motion="false"] .toast:not(.hidden){animation:none!important}
 @media(max-width:350px){.topbar .brand-title{font-size:13px}.topbar .brand img{width:27px;height:39px}.quick-actions button{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){.sidebar-open,.header-search,.quick-actions button{transition:none!important}}
 body[data-motion="false"] .sidebar-open,body[data-motion="false"] .header-search,body[data-motion="false"] .quick-actions button{transition:none!important}
+/* Controls moved into tool pages keep the same tactile treatment. */
+.utility-card #utilityControls>button,.utility-card .date-shortcuts button{min-height:44px;padding:9px 15px;border:1px solid rgba(178,208,243,.2);border-radius:12px;background:linear-gradient(140deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:#e1edfa;font:inherit;transition:background .2s,border-color .2s,transform .2s}.utility-card #utilityControls>button:hover,.utility-card .date-shortcuts button:hover{background:rgba(82,150,228,.16);border-color:rgba(171,207,250,.4)}.utility-card #utilityControls>button.active{border-color:rgba(130,190,255,.6);background:rgba(65,133,205,.25)}
+@media(prefers-reduced-motion:reduce){.utility-card #utilityControls>button,.utility-card .date-shortcuts button{transition:none!important}}
