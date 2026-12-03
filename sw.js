@@ -1,4 +1,4 @@
-const CACHE = 'giallo-scores-v16';
+const CACHE = 'giallo-scores-v17';
 const ASSETS = ['/','/index.html','/styles.css','/russo-one-latin.woff2','/app.js','/games.js','/app-config.js','/supabase-js-2.120.0.js','/manifest.webmanifest','/apple-touch-icon.png','/giallo-logo-cover.png'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('giallo-scores-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
