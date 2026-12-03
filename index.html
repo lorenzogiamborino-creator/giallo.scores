@@ -14,14 +14,14 @@
   <meta property="og:title" content="Giallo Scores">
   <meta property="og:description" content="Resultados de fútbol y partidos en vivo.">
   <title>Giallo Scores — Fútbol en vivo</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <button class="sidebar-open" id="sidebarOpen" type="button" aria-label="Abrir menú principal" aria-expanded="false" aria-controls="sidebarPanel"><span></span><span></span><span></span></button>
       <a class="brand" href="#inicio" aria-label="Giallo Scores, inicio"><img src="giallo-logo.png?v=31" alt=""><span class="brand-title">GIALLO <span>SCORES</span></span></a>
-      <span class="live-indicator"><i></i> Fútbol en vivo</span>
+      <button class="header-search" type="button" id="quickSearch" aria-label="Buscar clubes o ligas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg></button>
     </header>
     <aside class="app-sidebar hidden" id="sidebarPanel" role="dialog" aria-modal="true" aria-label="Menú principal" aria-hidden="true">
       <div class="sidebar-menu-head">
@@ -139,13 +139,16 @@
         <section class="utility-card glass" id="utilityCard"><div id="utilityControls"></div><p class="utility-feedback hidden" id="utilityFeedback" aria-live="polite"></p><section class="utility-results hidden" id="utilityResults"><h2>Partidos</h2><div id="utilityMatchesPreview" class="matches-area"></div></section></section>
       </section>
       <section class="score-view" id="scoresView">
+        <div class="scores-intro"><div><p class="scores-kicker">GIALLO SCORES · FÚTBOL</p><h1>Resultados</h1><p class="scores-subtitle">Partidos y competiciones en un solo lugar.</p></div></div>
+        <div class="quick-actions" aria-label="Accesos rápidos"><button type="button" id="quickDate"><span aria-hidden="true">▦</span> Elegir fecha</button><button type="button" id="quickFilters"><span aria-hidden="true">☷</span> Filtros y atajos</button><button type="button" id="quickLive"><span aria-hidden="true">●</span> En vivo</button></div>
+        <div class="scores-section-label"><span>PARTIDOS</span><span>HORARIOS DE ARGENTINA</span></div>
         <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo</span><button id="showAll">Ver todos</button></div>
         <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos…</span></div></div>
         <p class="data-note" id="dataNote" aria-live="polite">Actualización automática cada minuto · Horarios de Argentina</p>
       </section>
       <section class="games-view hidden" id="gamesView"><div class="section-heading"><div><h1>Minijuegos</h1><p>Diez desafíos futboleros para jugar, mejorar y superar tu récord.</p></div></div><div id="gamesMenu" class="games-grid"></div><div id="gameStage" class="game-stage hidden" aria-live="polite"></div></section>
     </main>
-    <nav class="main-nav bottom-nav glass" aria-label="Secciones"><button class="nav-item active" data-view="scores" aria-current="page">Resultados</button><button class="nav-item" data-view="games">Minijuegos</button></nav>
+    <nav class="main-nav bottom-nav glass" aria-label="Secciones"><button class="nav-item active" data-view="scores" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18M9 9v11"></path></svg><span>Resultados</span></button><button class="nav-item" data-view="games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a3 3 0 0 1 3 3l1 5a2 2 0 0 1-3.2 2L16 16H8l-2.8 2A2 2 0 0 1 2 16l1-5a3 3 0 0 1 3-3zM7 10v5M4.5 12.5h5M16 12h.01M18.5 14h.01"></path></svg><span>Minijuegos</span></button></nav>
     <footer class="footer"><div class="footer-brand"><b>GIALLO SCORES</b><small>Creado por Lorenzo Giamborino</small></div><a class="instagram-link hidden" id="instagramLink" href="#" target="_blank" rel="noopener noreferrer">Instagram ↗</a></footer>
     <div class="toast" id="toast" role="status"></div>
   </div>
@@ -154,6 +157,6 @@
   <div class="modal hidden" id="clubModal" role="dialog" aria-modal="true" aria-labelledby="clubName"><div class="modal-backdrop" id="clubBackdrop"></div><div class="modal-card glass club-card"><button class="modal-close" id="clubClose" aria-label="Cerrar ficha del club">×</button><div id="clubProfile"><div class="loading-card"><span class="spinner"></span><span>Cargando ficha del club…</span></div></div></div></div>
   <div class="modal hidden" id="leagueModal" role="dialog" aria-modal="true" aria-label="Tabla de la competición"><div class="modal-backdrop" data-close-league></div><div class="modal-card glass"><button class="modal-close" id="leagueModalClose" aria-label="Cerrar">×</button><div id="tablesContent"></div></div></div>
   <div class="modal hidden" id="matchModal" role="dialog" aria-modal="true" aria-label="Detalle del partido"><div class="modal-backdrop" id="matchBackdrop"></div><div class="modal-card glass"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div id="matchDetails"></div></div></div>
-  <script src="app-config.js"></script><script src="supabase-js-2.120.0.js" defer></script><script src="games.js" defer></script><script src="app.js" defer></script>
+  <script src="app-config.js"></script><script src="supabase-js-2.120.0.js" defer></script><script src="games.js" defer></script><script src="app.js?v=37" defer></script>
 </body>
 </html>

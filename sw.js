@@ -1,5 +1,5 @@
-const CACHE = 'giallo-scores-v36';
-const ASSETS = ['/','/index.html','/styles.css','/russo-one-latin.woff2','/app.js','/games.js','/app-config.js','/supabase-js-2.120.0.js','/manifest.webmanifest','/apple-touch-icon.png','/giallo-logo-cover.png','/giallo-logo.png?v=31'];
+const CACHE = 'giallo-scores-v37';
+const ASSETS = ['/','/index.html','/styles.css?v=37','/russo-one-latin.woff2','/app.js?v=37','/games.js','/app-config.js','/supabase-js-2.120.0.js','/manifest.webmanifest','/apple-touch-icon.png','/giallo-logo-cover.png','/giallo-logo.png?v=31'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('giallo-scores-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {
