@@ -30,6 +30,8 @@
       </div>
       <nav class="sidebar-menu-list" aria-label="Menú de Giallo Scores">
         <button class="sidebar-menu-item sidebar-home-item" data-home>← <span>Volver a resultados</span></button>
+        <label class="sidebar-menu-search-wrap"><span class="visually-hidden">Buscar herramienta o ajuste</span><input id="sidebarMenuSearch" type="search" placeholder="Buscar herramienta o ajuste" autocomplete="off"></label>
+        <p id="sidebarMenuNoResults" class="sidebar-menu-no-results" role="status" hidden>No encontramos herramientas con ese nombre.</p>
         <section class="sidebar-menu-group">
           <button class="sidebar-menu-group-toggle" type="button" data-menu-group aria-expanded="false" aria-controls="menuFeatures"><span class="menu-group-icon">⚽</span><span class="menu-group-copy"><b>Funciones</b><small>Partidos, equipos y herramientas</small></span><span class="menu-group-arrow" aria-hidden="true">⌄</span></button>
           <div class="sidebar-menu-subitems" id="menuFeatures" hidden>
