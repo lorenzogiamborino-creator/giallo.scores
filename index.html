@@ -19,22 +19,25 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
+      <button class="sidebar-open" id="sidebarOpen" type="button" aria-label="Abrir menú principal" aria-expanded="false" aria-controls="sidebarPanel"><span></span><span></span><span></span></button>
       <a class="brand" href="#inicio" aria-label="Giallo Scores, inicio">GIALLO <span>SCORES</span></a>
       <button class="auth-button" id="authButton" type="button">Iniciar sesión</button>
       <span class="live-indicator"><i></i> Fútbol en vivo</span>
     </header>
-    <main id="inicio">
-      <section class="score-view" id="scoresView">
-        <div class="scores-header-area">
+    <button id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-label="Cerrar menú"></button>
+    <aside class="app-sidebar hidden" id="sidebarPanel" role="dialog" aria-modal="true" aria-labelledby="sidebarTitle" aria-hidden="true">
+      <div class="sidebar-top"><div><span class="sidebar-kicker">GIALLO SCORES</span><h2 id="sidebarTitle">Menú principal</h2></div><button id="sidebarClose" type="button" class="sidebar-close" aria-label="Cerrar menú">×</button></div>
+      <div class="sidebar-content">
+        <div class="sidebar-main-controls">
         <div class="section-heading">
           <div><h1>Resultados de fútbol</h1><p>Partidos y marcadores por competición</p></div>
           <div class="head-controls"><button class="pill-toggle" id="liveOnly"><span class="pulse"></span> En vivo <b id="liveCount">—</b></button><button class="refresh-btn" id="refreshBtn" title="Actualizar">↻ <span>Actualizar</span></button></div>
         </div>
         <div class="toolbar glass-subtle">
           <div class="date-control"><button id="prevDate" aria-label="Día anterior">‹</button><label for="matchDate">Fecha</label><input id="matchDate" type="date"><button id="nextDate" aria-label="Día siguiente">›</button><button class="today-btn" id="todayBtn">Hoy</button></div>
-          <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o club" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar ligas y clubes">⌕</button><button id="searchToolsToggle" class="search-tools-toggle" type="button" aria-label="Abrir filtros y herramientas" aria-expanded="false" aria-controls="searchToolsPanel">☰</button><div class="league-results" id="leagueResults"></div></div>
+          <div class="league-search"><input id="leagueQuery" type="search" placeholder="Buscar liga o club" maxlength="80"><button id="leagueSearchBtn" aria-label="Buscar ligas y clubes">⌕</button><div class="league-results" id="leagueResults"></div></div>
           <button class="clear-filter hidden" id="clearFilter">Quitar filtro ×</button>
-          <div class="search-tools-panel glass hidden" id="searchToolsPanel" aria-label="Filtros y herramientas">
+          <div class="search-tools-panel" id="searchToolsPanel" aria-label="Filtros y herramientas">
             <div class="discovery-controls" aria-label="Herramientas de partidos">
               <label>País <select id="countryFilter"><option value="">Todos los disponibles</option></select></label>
               <label>Competición <select id="competitionFilter"><option value="">Todas las disponibles</option></select></label>
@@ -55,6 +58,32 @@
           </div>
         </div>
         </div>
+        <section class="sidebar-favorites" aria-labelledby="favoritesTitle">
+          <div class="sidebar-favorites-heading"><h3 id="favoritesTitle">Tus equipos favoritos</h3><span>☆</span></div>
+          <div class="favorite-alert-controls"><button id="favoriteAlertsButton" type="button" aria-pressed="false">Activar avisos de goles</button><span id="favoriteAlertsNote" aria-live="polite">Avisos mientras la app esté abierta.</span></div>
+          <div id="favoritesList" class="favorites-list"></div>
+        </section>
+        <section class="sidebar-ranking" aria-labelledby="clubRankingTitle">
+          <div class="sidebar-favorites-heading"><h3 id="clubRankingTitle">Ranking de clubes favoritos</h3><span>🏆</span></div>
+          <div id="clubRankingList" class="club-ranking-list"><p class="club-ranking-empty">Iniciá sesión para ver el ranking.</p></div>
+        </section>
+        <div class="sidebar-shortcuts"><button id="sidebarGamesButton" type="button">Minijuegos</button><button id="sidebarAccountButton" type="button">Mi cuenta</button></div>
+        <section class="sidebar-preferences" aria-labelledby="preferencesTitle">
+          <h3 id="preferencesTitle">Personalización y utilidades</h3>
+          <label class="sidebar-setting"><span>Vista compacta</span><input id="prefCompact" type="checkbox"><i></i></label>
+          <label class="sidebar-setting"><span>Alto contraste</span><input id="prefContrast" type="checkbox"><i></i></label>
+          <label class="sidebar-setting"><span>Animaciones</span><input id="prefMotion" type="checkbox"><i></i></label>
+          <label class="sidebar-setting"><span>Mostrar escudos</span><input id="prefCrests" type="checkbox" checked><i></i></label>
+          <label class="sidebar-choice"><span>Color de acento</span><select id="prefAccent"><option value="blue">Azul Giallo</option><option value="gold">Dorado</option><option value="red">Rojo</option></select></label>
+          <label class="sidebar-choice"><span>Orden de partidos</span><select id="prefSort"><option value="time">Por horario</option><option value="favorites">Favoritos primero</option><option value="alphabetical">Por equipos A–Z</option></select></label>
+          <label class="sidebar-choice"><span>Actualización automática</span><select id="prefRefresh"><option value="1">Cada 1 minuto</option><option value="2">Cada 2 minutos</option><option value="5">Cada 5 minutos</option><option value="0">Desactivada</option></select></label>
+          <div class="sidebar-backup"><span>Respaldo de favoritos</span><div><button id="exportFavorites" type="button">Exportar</button><button id="importFavorites" type="button">Importar</button><input id="favoritesFile" type="file" accept="application/json,.json" class="hidden" aria-label="Archivo de respaldo de favoritos"></div></div>
+          <p id="sidebarPreferenceNote" aria-live="polite">Tus ajustes visuales se guardan en este dispositivo.</p>
+        </section>
+      </div>
+    </aside>
+    <main id="inicio">
+      <section class="score-view" id="scoresView">
         <div class="live-banner hidden" id="liveBanner"><span class="pulse"></span><span>Marcadores en vivo</span><button id="showAll">Ver todos</button></div>
         <div class="matches-area" id="matchesArea" aria-live="polite"><div class="loading-card glass"><span class="spinner"></span><span>Buscando partidos…</span></div></div>
         <p class="data-note" id="dataNote" aria-live="polite">Actualización automática cada minuto · Horarios de Argentina</p>
