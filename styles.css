@@ -147,3 +147,42 @@ body{background:radial-gradient(ellipse 85% 460px at 50% -70px,rgba(30,94,174,.5
 .footer{border-color:var(--gs-line)}
 @media(max-width:680px){.scores-header-area{border-radius:15px}.competition-group{border-radius:14px}.utility-card,.modal-card{border-radius:15px}.sidebar-menu-search-wrap input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.primary-btn,.head-controls button,.today-btn,.refresh-btn{transition:none}}
+
+/* Superdesign: Giallo Scores — Tactile Web App Adaptation.
+   Generated glass tokens and motion curves mapped to existing app components. */
+:root{--sd-bg-base:#050608;--sd-blue-accent:#abcffa;--sd-blue-glow:#5296e4;--sd-panel:#0c141f;--sd-white:#f1f5fa;--sd-muted:#d0deee;--sd-glass-bg:rgba(255,255,255,.06);--sd-glass-border:rgba(255,255,255,.1);--sd-ease:cubic-bezier(.2,.8,.2,1)}
+body{-webkit-tap-highlight-color:transparent}
+.glass,.glass-subtle,.utility-card,.game-tile,.game-stage,.modal-card,.bottom-nav{border-color:var(--sd-glass-border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.competition-group,.analysis-summary div,.game-tile{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.024))}
+.topbar .brand{letter-spacing:.05em}
+.scores-header-area .section-heading h1,.utility-page-heading h1,.modal-card h2{font-family:Georgia,'Times New Roman',serif}
+.bottom-nav .nav-item.active{filter:drop-shadow(0 0 8px rgba(82,150,228,.48))}
+.sidebar-menu-group-toggle,.sidebar-menu-item,.sidebar-open,.sidebar-close,.sidebar-login,.game-tile,.head-controls button,.today-btn,.refresh-btn,.primary-btn,.bottom-nav .nav-item,.match-card,.share-match-button{transition:background-color .25s var(--sd-ease),border-color .25s var(--sd-ease),box-shadow .25s var(--sd-ease),transform .25s var(--sd-ease),color .25s var(--sd-ease)}
+.sidebar-menu-group-toggle:active,.sidebar-menu-item:active,.sidebar-open:active,.sidebar-login:active,.game-tile:active,.primary-btn:active,.head-controls button:active,.bottom-nav .nav-item:active{transform:scale(.98)}
+.app-sidebar:not(.hidden){animation:sd-menu-in .3s var(--sd-ease) both}
+.sidebar-menu-subitems:not([hidden]){animation:sd-reveal .25s var(--sd-ease) both}
+.modal:not(.hidden) .modal-card{animation:sd-modal-in .2s ease-out both}
+.modal:not(.hidden) .modal-backdrop{animation:sd-fade-in .2s ease-out both}
+.utility-screen:not(.hidden),.games-view:not(.hidden),.score-view:not(.hidden){animation:sd-view-in .25s var(--sd-ease) both}
+@keyframes sd-menu-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes sd-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sd-modal-in{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sd-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes sd-view-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.app-sidebar:not(.hidden),.sidebar-menu-subitems:not([hidden]),.modal:not(.hidden) .modal-card,.modal:not(.hidden) .modal-backdrop,.utility-screen:not(.hidden),.games-view:not(.hidden),.score-view:not(.hidden){animation:none!important}.sidebar-menu-group-toggle,.sidebar-menu-item,.sidebar-open,.sidebar-close,.sidebar-login,.game-tile,.head-controls button,.today-btn,.refresh-btn,.primary-btn,.bottom-nav .nav-item,.match-card,.share-match-button{transition:none!important}}
+body[data-motion="false"] .app-sidebar:not(.hidden),body[data-motion="false"] .sidebar-menu-subitems:not([hidden]),body[data-motion="false"] .modal:not(.hidden) .modal-card,body[data-motion="false"] .modal:not(.hidden) .modal-backdrop,body[data-motion="false"] .utility-screen:not(.hidden),body[data-motion="false"] .games-view:not(.hidden),body[data-motion="false"] .score-view:not(.hidden){animation:none!important}
+/* Reusable surfaces from the generated Superdesign prototype, adapted to existing DOM. */
+body{background:radial-gradient(85% 460px at 50% -70px,rgba(30,94,174,.4),rgba(8,29,63,.2) 48%,rgba(0,0,0,0) 100%),var(--sd-bg-base)}
+.topbar{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent);border-bottom-color:var(--sd-glass-border)}
+.scores-header-area,.utility-card,.modal-card,.table-card,.game-stage{border-color:var(--sd-glass-border)}
+.competition-heading{background:linear-gradient(90deg,rgba(82,150,228,.14),rgba(255,255,255,.025));border-bottom:1px solid var(--sd-glass-border)}
+.competition-group,.game-tile,.analysis-summary div,.empty-state,.loading-card{border-color:var(--sd-glass-border)}
+.sidebar-backdrop{background:rgba(0,0,0,.64);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sidebar-menu-group-toggle{border-color:var(--sd-glass-border)}
+.sidebar-menu-group-toggle[aria-expanded="true"] .menu-group-icon{box-shadow:0 0 14px rgba(82,150,228,.15)}
+.sidebar-menu-search-wrap input,.league-search input,.local-match-search input,.date-control input{transition:border-color .25s var(--sd-ease),box-shadow .25s var(--sd-ease),background-color .25s var(--sd-ease)}
+.sidebar-menu-search-wrap input:focus,.league-search input:focus,.local-match-search input:focus,.date-control input:focus{border-color:rgba(171,207,250,.55);box-shadow:0 0 0 3px rgba(82,150,228,.12)}
+.modal-card{box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.08)}
+.toast:not(.hidden){animation:sd-view-in .25s var(--sd-ease) both}
+@media(prefers-reduced-motion:reduce){.toast:not(.hidden){animation:none!important}.sidebar-menu-search-wrap input,.league-search input,.local-match-search input,.date-control input{transition:none!important}}
+body[data-motion="false"] .toast:not(.hidden){animation:none!important}
